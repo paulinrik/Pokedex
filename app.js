@@ -3,6 +3,10 @@ const GERACOES = [[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
 const CHAVE = 'pokedex-capturados';
 const CHAVE_CONFIG = 'pokedex-config';
+const MITICOS = new Set([151, 251, 385, 386, 489, 490, 491, 492, 493, 494, 647, 648, 649, 719, 720, 721, 801, 802, 807, 808, 809, 893, 1025]);
+// Sem forma atual de obter nos jogos principais, só por eventos já encerrados
+// (Victini e Zarude, conforme a Bulbapedia em dez/2026). Atualize se houver novo evento.
+const SEM_CAPTURA = new Set([494, 893]);
 
 const $ = id => document.getElementById(id);
 const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9♀♂]/g, '');
@@ -11,7 +15,7 @@ let capturados = new Set();
 try { capturados = new Set(JSON.parse(localStorage.getItem(CHAVE)) || []); } catch {}
 let aba = 'todos';
 let geracao = 0; // 0 = todas
-const config = { dex: '', esconder: false, linha: false, barras: false, gens: GERACOES.map((_, i) => i + 1) };
+const config = { dex: '', esconder: false, linha: false, barras: false, semCaptura: true, miticos: true, gens: GERACOES.map((_, i) => i + 1) };
 try { Object.assign(config, JSON.parse(localStorage.getItem(CHAVE_CONFIG))); } catch {}
 
 const DEXES = new Map(JOGOS.flatMap(j => j.dexes.map(d => [d.id, { ...d, jogo: j.jogo }])));
@@ -68,6 +72,8 @@ function aplicarDex() {
 }
 
 let ordemNaTela = '';
+const permitido = p => (config.semCaptura || !SEM_CAPTURA.has(p.num)) && (config.miticos || !MITICOS.has(p.num));
+
 function atualizar() {
   const termo = normalizar($('busca').value);
   const emConfig = aba === 'config';
@@ -77,10 +83,11 @@ function atualizar() {
   // Linha evolutiva: mostra a família inteira, mesmo fora da geração ou da dex escolhida
   const porFamilia = config.linha && termo !== '';
   const daGeracao = p => !geracao || p.gen === geracao;
-  let candidatos = ordenados.filter(p => daGeracao(p) && p.busca.includes(termo));
+  const naDex = ordenados.filter(permitido);
+  let candidatos = naDex.filter(p => daGeracao(p) && p.busca.includes(termo));
   if (porFamilia) {
     const familias = new Set(candidatos.map(p => p.familia));
-    candidatos = itens.filter(p => familias.has(p.familia))
+    candidatos = itens.filter(p => permitido(p) && familias.has(p.familia))
       .sort((a, b) => a.familia - b.familia || a.estagio - b.estagio || a.num - b.num);
   }
   const visiveis = candidatos.filter(p => {
@@ -103,7 +110,7 @@ function atualizar() {
 
   // Contador e barras
   const conta = lista => [lista.filter(p => capturados.has(p.num)).length, lista.length];
-  const contabilizados = ordenados.filter(p =>
+  const contabilizados = naDex.filter(p =>
     geracao ? p.gen === geracao : !config.barras || config.gens.includes(p.gen));
   const [pegos, total] = conta(contabilizados);
   $('contador').textContent = `${pegos} de ${total} capturados`;
@@ -111,7 +118,7 @@ function atualizar() {
 
   $('por-geracao').hidden = !config.barras || emConfig;
   $('por-geracao').replaceChildren(...config.gens.toSorted((a, b) => a - b).flatMap(g => {
-    const [p, t] = conta(ordenados.filter(x => x.gen === g));
+    const [p, t] = conta(naDex.filter(x => x.gen === g));
     if (!t) return [];
     const div = document.createElement('div');
     div.innerHTML = `<span>Gen ${g}</span><progress max="${t}" value="${p}"></progress><span>${p}/${t}</span>`;
@@ -139,7 +146,7 @@ for (const j of JOGOS) {
 if (!DEXES.has(config.dex)) config.dex = '';
 $('dex').value = config.dex;
 $('dex').onchange = () => { config.dex = $('dex').value; aplicarDex(); salvarConfig(); };
-for (const id of ['esconder', 'linha', 'barras']) {
+for (const id of ['esconder', 'linha', 'barras', 'semCaptura', 'miticos']) {
   $(id).checked = config[id];
   $(id).onchange = () => { config[id] = $(id).checked; salvarConfig(); };
 }
