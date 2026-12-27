@@ -1,5 +1,5 @@
 const CACHE = 'pokedex-v1';
-const ARQUIVOS = ['./', 'index.html', 'style.css', 'app.js', 'pokemon.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const ARQUIVOS = ['./', 'index.html', 'style.css', 'app.js', 'pokemon.js', 'data.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
