@@ -1,10 +1,12 @@
-const CACHE = 'pokedex-v1';
-const ARQUIVOS = ['./', 'index.html', 'style.css', 'app.js', 'pokemon.js', 'data.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pokedex-v3';
+const ARQUIVOS = ['./', 'index.html', 'style.css?v=3', 'app.js?v=3', 'pokemon.js?v=3', 'data.js?v=3', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys()
+  .then(nomes => Promise.all(nomes.filter(n => n.startsWith('pokedex-') && n !== CACHE).map(n => caches.delete(n))))
+  .then(() => self.clients.claim())));
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
@@ -19,5 +21,5 @@ self.addEventListener('fetch', e => {
   // Imagens: cache primeiro. Arquivos do app: rede primeiro, para receber atualizações.
   e.respondWith(imagemExterna
     ? caches.match(e.request).then(c => c || fetch(e.request).then(guardar))
-    : fetch(e.request).then(guardar).catch(() => caches.match(e.request)));
+    : fetch(e.request, { cache: 'no-cache' }).then(guardar).catch(() => caches.match(e.request)));
 });
