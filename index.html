@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pokédex Checklist</title>
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="titulo"><h1>Pokédex</h1><span id="contador" aria-live="polite"></span></div>
+  <div class="barra"><div id="progresso"></div></div>
+  <input id="busca" type="search" placeholder="Buscar por nome" autocomplete="off" aria-label="Buscar por nome">
+  <nav class="abas">
+    <button data-aba="todos" aria-pressed="true">Todos</button>
+    <button data-aba="capturados" aria-pressed="false">Capturados</button>
+  </nav>
+  <div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div>
+</header>
+<main>
+  <ul id="lista"></ul>
+  <p id="vazio" hidden></p>
+</main>
+<script src="pokemon.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
