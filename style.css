@@ -54,3 +54,10 @@ progress{width:100%;height:8px;accent-color:var(--ok)}
 #jogos button small{font-size:.72rem;opacity:.75;text-align:center}
 li em{display:none;font-style:normal;font-size:.7rem;line-height:1.3;color:var(--suave);text-align:center;margin-top:4px;overflow-wrap:anywhere}
 .com-evolucao em{display:block}
+.faixa img.render{image-rendering:auto;width:78px;height:78px}
+#backup{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#backup button{padding:10px}
+#codigo{width:100%;padding:8px;font:13px monospace;color:inherit;background:var(--fundo);border:1px solid var(--borda);border-radius:8px;resize:vertical}
+#por-arquivo{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.85rem}
+#por-arquivo input{max-width:100%;min-width:0}
+#aviso{font-size:.85rem;color:var(--suave)}

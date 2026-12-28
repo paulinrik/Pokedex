@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header>
@@ -38,14 +38,25 @@
     <label class="opcao"><input type="checkbox" id="semCaptura"> Mostrar Pokémon sem captura atual (Victini e Zarude)</label>
     <label class="opcao"><input type="checkbox" id="miticos"> Mostrar todos os míticos (inclui Mew)</label>
     <fieldset id="escolha-gens" hidden><legend>Gerações contabilizadas</legend></fieldset>
+    <fieldset id="backup"><legend>Transferir para outro aparelho</legend>
+      <button type="button" id="copiar">Copiar meu código</button>
+      <textarea id="codigo" rows="4" placeholder="No outro aparelho, cole o código aqui" aria-label="Código de backup" spellcheck="false"></textarea>
+      <button type="button" id="juntar">Juntar com a minha lista</button>
+      <button type="button" id="substituir">Substituir a minha lista</button>
+      <div id="por-arquivo">
+        <button type="button" id="baixar">Salvar em arquivo</button>
+        <label>Abrir arquivo <input type="file" id="arquivo" accept=".txt,text/plain"></label>
+      </div>
+      <p id="aviso" role="status"></p>
+    </fieldset>
   </section>
   <div id="por-geracao" hidden></div>
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
 </main>
-<script src="pokemon.js?v=10"></script>
-<script src="evolucoes.js?v=10"></script>
-<script src="data.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="pokemon.js?v=11"></script>
+<script src="evolucoes.js?v=11"></script>
+<script src="data.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -54,7 +54,7 @@ Abra o endereço acima e use a opção do navegador:
 
 A lista de capturados fica salva só no aparelho e é a mesma para todos os jogos.
 
-- O app do Android e o navegador têm listas **separadas**. Escolha um e use sempre o mesmo.
+- O app do Android e o navegador têm listas **separadas**. Para passar de um para outro, vá em **Configurações → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**.
 - Desinstalar o app do Android ou limpar os dados apaga a lista.
 - Abra o app com internet na primeira vez. As imagens ficam disponíveis sem internet depois de carregadas uma vez.
 

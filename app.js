@@ -182,7 +182,7 @@ const TEMAS = {
   'Ultra Sun / Ultra Moon': [7, ['#d65a1f', '#33307a'], [800]],
   "Let's Go Pikachu / Eevee": [7, ['#e0b400', '#a8743a'], [25, 133]],
   'Sword / Shield': [8, ['#1797c9', '#c2185b'], [888, 889]],
-  'Brilliant Diamond / Shining Pearl': [8, ['#3f78c4', '#d0708f'], [483, 484]],
+  'Brilliant Diamond / Shining Pearl': [8, ['#3f78c4', '#d0708f'], ['other/home/483', 'other/home/484']],
   'Legends: Arceus': [8, ['#2f5d50', '#c2a867'], [493]],
   'Scarlet / Violet': [9, ['#c62f2f', '#6a3fa0'], [1007, 1008]],
   'Legends: Z-A': [9, ['#0f7a5f', '#1b3b4a'], [718]],
@@ -224,7 +224,8 @@ for (let gen = 1; gen <= 9; gen++) {
     card.innerHTML = '<div class="faixa"></div><h3></h3><p></p><div class="opcoes"></div>';
     const faixa = card.querySelector('.faixa');
     faixa.style.background = `linear-gradient(115deg, ${cores.join(', ')})`;
-    faixa.append(...mascotes.map(n => Object.assign(new Image(), { src: `${SPRITES}${n}.png`, alt: '', loading: 'lazy' })));
+    faixa.append(...mascotes.map(n => Object.assign(new Image(), { src: `${SPRITES}${n}.png`, alt: '', loading: 'lazy',
+      className: String(n).startsWith('other/') ? 'render' : '' })));
     card.querySelector('h3').textContent = j.jogo;
     card.querySelector('p').textContent = j.dexes.length > 1 ? `Escolha uma das ${j.dexes.length} opções:` : 'Só tem Pokédex regional:';
     card.querySelector('.opcoes').append(...j.dexes.map(d => d.nome.startsWith('Regional')
@@ -252,6 +253,65 @@ GERACOES.forEach((_, i) => {
   $('escolha-gens').append(rotulo);
 });
 $('escolha-gens').hidden = !config.barras;
+
+// Backup: código de texto com 1 bit por Pokémon
+const PREFIXO = 'PKDX1:';
+function gerarCodigo() {
+  const bytes = new Uint8Array(Math.ceil(NOMES.length / 8));
+  for (const n of capturados) bytes[(n - 1) >> 3] |= 1 << ((n - 1) % 8);
+  return PREFIXO + btoa(String.fromCharCode(...bytes));
+}
+function lerCodigo(texto) {
+  const limpo = texto.replace(/\s/g, '');
+  if (!limpo.startsWith(PREFIXO)) throw new Error('codigo');
+  const bin = atob(limpo.slice(PREFIXO.length));
+  if (bin.length !== Math.ceil(NOMES.length / 8)) throw new Error('codigo');
+  return NOMES.map((_, i) => i + 1).filter(n => bin.charCodeAt((n - 1) >> 3) & (1 << ((n - 1) % 8)));
+}
+const avisar = texto => { $('aviso').textContent = texto; };
+
+function importar(substituir, texto = $('codigo').value) {
+  let lidos;
+  try { lidos = lerCodigo(texto); }
+  catch { return avisar('Código inválido. Copie o código inteiro, começando por PKDX1:'); }
+  if (substituir && !confirm(`Trocar sua lista (${capturados.size}) pela do código (${lidos.length})?`)) return;
+  const antes = capturados.size;
+  capturados = new Set(substituir ? lidos : [...capturados, ...lidos]);
+  try { localStorage.setItem(CHAVE, JSON.stringify([...capturados])); }
+  catch { return avisar('Não foi possível salvar neste navegador.'); }
+  for (const p of itens) p.li.firstChild.setAttribute('aria-pressed', capturados.has(p.num));
+  atualizar();
+  avisar(substituir ? `Lista substituída: ${capturados.size} capturados.`
+    : `${capturados.size - antes} novos. Total: ${capturados.size} capturados.`);
+}
+
+$('copiar').onclick = async () => {
+  const campo = $('codigo');
+  campo.value = gerarCodigo();
+  campo.select();
+  let copiou = false;
+  try { await navigator.clipboard.writeText(campo.value); copiou = true; }
+  catch { copiou = document.execCommand('copy'); }
+  avisar(copiou ? `Código com ${capturados.size} capturados copiado.` : 'Selecione o código acima e copie.');
+};
+$('juntar').onclick = () => importar(false);
+$('substituir').onclick = () => importar(true);
+$('baixar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([gerarCodigo()], { type: 'text/plain' }));
+  a.download = 'pokedex-backup.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('arquivo').onchange = async () => {
+  const arq = $('arquivo').files[0];
+  if (!arq) return;
+  $('codigo').value = await arq.text();
+  $('arquivo').value = '';
+  avisar('Arquivo carregado. Escolha Juntar ou Substituir.');
+};
+// O app Android (WebView) não baixa nem abre arquivos: lá só o código
+if (/; wv\)/.test(navigator.userAgent)) $('por-arquivo').hidden = true;
 
 if (!navigator.vibrate) $('vibrar').closest('label').hidden = true;
 aplicarDex();
