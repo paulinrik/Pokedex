@@ -177,7 +177,7 @@ const TEMAS = {
   'Black / White': [5, ['#222226', '#b9b9bf'], [643, 644]],
   'Black 2 / White 2': [5, ['#1f2a38', '#a8bccd'], [646]],
   'X / Y': [6, ['#1f6fb2', '#c2334d'], [716, 717]],
-  'Omega Ruby / Alpha Sapphire': [6, ['#a3222b', '#1d4f91'], [383, 382]],
+  'Omega Ruby / Alpha Sapphire': [6, ['#a3222b', '#1d4f91'], [10078, 10077]],
   'Sun / Moon': [7, ['#e8871e', '#4b3f91'], [791, 792]],
   'Ultra Sun / Ultra Moon': [7, ['#d65a1f', '#33307a'], [800]],
   "Let's Go Pikachu / Eevee": [7, ['#e0b400', '#a8743a'], [25, 133]],
@@ -195,21 +195,22 @@ function escolherDex(id) {
   $('seletor').open = false;
   salvarConfig();
 }
-function botaoDex(id, texto) {
+function botaoDex(id, titulo, detalhe) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.textContent = texto;
+  b.append(Object.assign(document.createElement('strong'), { textContent: titulo }),
+    Object.assign(document.createElement('small'), { textContent: detalhe }));
   b.dataset.dex = id;
   b.onclick = () => escolherDex(id);
   return b;
 }
 function marcarDex() {
   const dex = DEXES.get(config.dex);
-  $('dex-atual').textContent = dex ? `${dex.jogo} · ${dex.nome.replace('Regional: ', '')}` : 'Nacional completa';
+  $('dex-atual').textContent = dex ? `${dex.jogo} · ${dex.nome.startsWith('Regional') ? `Regional · ${dex.nome.replace('Regional: ', '')}` : 'National'}` : 'National completa';
   for (const b of $('jogos').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.dex === config.dex);
 }
 
-$('jogos').append(botaoDex('', 'Nacional completa (1025)'));
+$('jogos').append(botaoDex('', 'National completa', 'Todos os 1025'));
 for (let gen = 1; gen <= 9; gen++) {
   const titulo = document.createElement('h2');
   titulo.textContent = `Geração ${gen}`;
@@ -220,12 +221,15 @@ for (let gen = 1; gen <= 9; gen++) {
     if (g !== gen) continue;
     const card = document.createElement('article');
     card.className = 'jogo';
-    card.innerHTML = '<div class="faixa"></div><h3></h3><div class="opcoes"></div>';
+    card.innerHTML = '<div class="faixa"></div><h3></h3><p></p><div class="opcoes"></div>';
     const faixa = card.querySelector('.faixa');
     faixa.style.background = `linear-gradient(115deg, ${cores.join(', ')})`;
     faixa.append(...mascotes.map(n => Object.assign(new Image(), { src: `${SPRITES}${n}.png`, alt: '', loading: 'lazy' })));
     card.querySelector('h3').textContent = j.jogo;
-    card.querySelector('.opcoes').append(...j.dexes.map(d => botaoDex(d.id, d.nome.replace('Regional: ', ''))));
+    card.querySelector('p').textContent = j.dexes.length > 1 ? `Escolha uma das ${j.dexes.length} opções:` : 'Só tem Pokédex regional:';
+    card.querySelector('.opcoes').append(...j.dexes.map(d => d.nome.startsWith('Regional')
+      ? botaoDex(d.id, 'Regional', `${d.nome.replace('Regional: ', '')} · ${d.lista.length}`)
+      : botaoDex(d.id, 'National', `Todos até #${d.lista.length}`)));
     $('jogos').append(card);
   }
 }
