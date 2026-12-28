@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header>
@@ -25,9 +25,10 @@
 </header>
 <main>
   <section id="config" hidden>
-    <label class="bloco">Pokédex
-      <select id="dex"><option value="">Nacional completa (1025)</option></select>
-    </label>
+    <details id="seletor">
+      <summary>Pokédex: <strong id="dex-atual"></strong><span>Trocar</span></summary>
+      <div id="jogos"></div>
+    </details>
     <label class="opcao"><input type="checkbox" id="esconder"> Esconder capturados na aba Todos</label>
     <label class="opcao"><input type="checkbox" id="linha"> Mostrar linha evolutiva completa na busca</label>
     <label class="opcao"><input type="checkbox" id="barras"> Barra de progresso por geração</label>
@@ -39,8 +40,8 @@
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
 </main>
-<script src="pokemon.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="pokemon.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

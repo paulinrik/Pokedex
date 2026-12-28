@@ -137,15 +137,72 @@ function salvarConfig() {
   $('escolha-gens').hidden = !config.barras;
   atualizar();
 }
-for (const j of JOGOS) {
-  const grupo = document.createElement('optgroup');
-  grupo.label = j.jogo;
-  grupo.append(...j.dexes.map(d => new Option(`${d.nome} · ${j.jogo}`, d.id)));
-  $('dex').append(grupo);
+// Visual de cada jogo: geração de lançamento, cores das versões e mascotes (número nacional)
+const TEMAS = {
+  'Red / Blue / Green / Yellow': [1, ['#d32f2f', '#1e63c4'], [6, 9]],
+  'Gold / Silver / Crystal': [2, ['#c99a1e', '#8d99a6'], [250, 249]],
+  'Ruby / Sapphire / Emerald': [3, ['#b3202c', '#1c4fa0', '#1f8a55'], [383, 382]],
+  'FireRed / LeafGreen': [3, ['#e8562a', '#4c9a3a'], [6, 3]],
+  'Diamond / Pearl': [4, ['#5a7fb5', '#c9788f'], [483, 484]],
+  'Platinum': [4, ['#6d6f7a', '#a9abb5'], [487]],
+  'HeartGold / SoulSilver': [4, ['#b98a14', '#7f8fa3'], [250, 249]],
+  'Black / White': [5, ['#222226', '#b9b9bf'], [643, 644]],
+  'Black 2 / White 2': [5, ['#1f2a38', '#a8bccd'], [646]],
+  'X / Y': [6, ['#1f6fb2', '#c2334d'], [716, 717]],
+  'Omega Ruby / Alpha Sapphire': [6, ['#a3222b', '#1d4f91'], [383, 382]],
+  'Sun / Moon': [7, ['#e8871e', '#4b3f91'], [791, 792]],
+  'Ultra Sun / Ultra Moon': [7, ['#d65a1f', '#33307a'], [800]],
+  "Let's Go Pikachu / Eevee": [7, ['#e0b400', '#a8743a'], [25, 133]],
+  'Sword / Shield': [8, ['#1797c9', '#c2185b'], [888, 889]],
+  'Brilliant Diamond / Shining Pearl': [8, ['#3f78c4', '#d0708f'], [483, 484]],
+  'Legends: Arceus': [8, ['#2f5d50', '#c2a867'], [493]],
+  'Scarlet / Violet': [9, ['#c62f2f', '#6a3fa0'], [1007, 1008]],
+  'Legends: Z-A': [9, ['#0f7a5f', '#1b3b4a'], [718]],
+};
+
+function escolherDex(id) {
+  config.dex = id;
+  aplicarDex();
+  marcarDex();
+  $('seletor').open = false;
+  salvarConfig();
+}
+function botaoDex(id, texto) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = texto;
+  b.dataset.dex = id;
+  b.onclick = () => escolherDex(id);
+  return b;
+}
+function marcarDex() {
+  const dex = DEXES.get(config.dex);
+  $('dex-atual').textContent = dex ? `${dex.jogo} · ${dex.nome.replace('Regional: ', '')}` : 'Nacional completa';
+  for (const b of $('jogos').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.dex === config.dex);
+}
+
+$('jogos').append(botaoDex('', 'Nacional completa (1025)'));
+for (let gen = 1; gen <= 9; gen++) {
+  const titulo = document.createElement('h2');
+  titulo.textContent = `Geração ${gen}`;
+  $('jogos').append(titulo);
+  for (const j of JOGOS) {
+    // Jogo sem tema definido vai para a última geração, com cor neutra
+    const [g, cores, mascotes] = TEMAS[j.jogo] || [9, ['#666', '#999'], []];
+    if (g !== gen) continue;
+    const card = document.createElement('article');
+    card.className = 'jogo';
+    card.innerHTML = '<div class="faixa"></div><h3></h3><div class="opcoes"></div>';
+    const faixa = card.querySelector('.faixa');
+    faixa.style.background = `linear-gradient(115deg, ${cores.join(', ')})`;
+    faixa.append(...mascotes.map(n => Object.assign(new Image(), { src: `${SPRITES}${n}.png`, alt: '', loading: 'lazy' })));
+    card.querySelector('h3').textContent = j.jogo;
+    card.querySelector('.opcoes').append(...j.dexes.map(d => botaoDex(d.id, d.nome.replace('Regional: ', ''))));
+    $('jogos').append(card);
+  }
 }
 if (!DEXES.has(config.dex)) config.dex = '';
-$('dex').value = config.dex;
-$('dex').onchange = () => { config.dex = $('dex').value; aplicarDex(); salvarConfig(); };
+marcarDex();
 for (const id of ['esconder', 'linha', 'barras', 'semCaptura', 'miticos']) {
   $(id).checked = config[id];
   $(id).onchange = () => { config[id] = $(id).checked; salvarConfig(); };
