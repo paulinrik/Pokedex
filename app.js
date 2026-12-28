@@ -15,7 +15,7 @@ let capturados = new Set();
 try { capturados = new Set(JSON.parse(localStorage.getItem(CHAVE)) || []); } catch {}
 let aba = 'todos';
 let geracao = 0; // 0 = todas
-const config = { dex: '', esconder: false, linha: false, barras: false, semCaptura: true, miticos: true, gens: GERACOES.map((_, i) => i + 1) };
+const config = { dex: '', esconder: false, linha: false, barras: false, animar: true, vibrar: true, semCaptura: true, miticos: true, gens: GERACOES.map((_, i) => i + 1) };
 try { Object.assign(config, JSON.parse(localStorage.getItem(CHAVE_CONFIG))); } catch {}
 
 const DEXES = new Map(JOGOS.flatMap(j => j.dexes.map(d => [d.id, { ...d, jogo: j.jogo }])));
@@ -33,7 +33,7 @@ const itens = NOMES.map((nome, i) => {
     botao.setAttribute('aria-pressed', capturados.has(num));
     try { localStorage.setItem(CHAVE, JSON.stringify([...capturados])); }
     catch { alert('Não foi possível salvar neste navegador.'); }
-    atualizar();
+    reagir(botao, capturados.has(num));
   };
   const [familia, estagio] = EVOLUCAO[i];
   return { num, li, familia, estagio, gen: geracaoDe(num), busca: normalizar(nome), rotulo: li.querySelector('small') };
@@ -72,6 +72,23 @@ function aplicarDex() {
 }
 
 let ordemNaTela = '';
+// Retorno ao marcar/desmarcar: animação e vibração
+function reagir(botao, pego) {
+  if (config.vibrar) navigator.vibrate?.(pego ? 40 : [20, 60, 20]);
+  if (!config.animar) return atualizar();
+
+  const familiaNaBusca = config.linha && normalizar($('busca').value) !== '';
+  const vaiSumir = aba === 'capturados' ? !pego : pego && config.esconder && !familiaNaBusca;
+  const quadros = vaiSumir
+    ? [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.1)', opacity: 1, offset: .35 }, { transform: 'scale(.6)', opacity: 0 }]
+    : pego
+      ? [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', boxShadow: '0 0 0 6px #1f9d5566' }, { transform: 'scale(1)' }]
+      : [{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }];
+  botao.animate(quadros, { duration: 280, easing: 'ease-out' });
+  // Se o cartão vai sair da lista, espera a animação terminar
+  vaiSumir ? setTimeout(atualizar, 260) : atualizar();
+}
+
 const permitido = p => (config.semCaptura || !SEM_CAPTURA.has(p.num)) && (config.miticos || !MITICOS.has(p.num));
 
 function atualizar() {
@@ -203,7 +220,7 @@ for (let gen = 1; gen <= 9; gen++) {
 }
 if (!DEXES.has(config.dex)) config.dex = '';
 marcarDex();
-for (const id of ['esconder', 'linha', 'barras', 'semCaptura', 'miticos']) {
+for (const id of ['esconder', 'linha', 'barras', 'animar', 'vibrar', 'semCaptura', 'miticos']) {
   $(id).checked = config[id];
   $(id).onchange = () => { config[id] = $(id).checked; salvarConfig(); };
 }
@@ -220,7 +237,10 @@ GERACOES.forEach((_, i) => {
   $('escolha-gens').append(rotulo);
 });
 $('escolha-gens').hidden = !config.barras;
+
+if (!navigator.vibrate) $('vibrar').closest('label').hidden = true;
 aplicarDex();
 atualizar();
+
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
