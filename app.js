@@ -21,15 +21,20 @@ try { Object.assign(config, JSON.parse(localStorage.getItem(CHAVE_CONFIG))); } c
 const DEXES = new Map(JOGOS.flatMap(j => j.dexes.map(d => [d.id, { ...d, jogo: j.jogo }])));
 const geracaoDe = num => GERACOES.findIndex(([a, b]) => num >= a && num <= b) + 1;
 
+// Número do Pokémon evoluído -> [de qual evolui, como]
+const COMO_EVOLUIU = new Map(Object.entries(EVOLUI).flatMap(([de, lista]) =>
+  lista.map(([para, como]) => [para, [Number(de), como]])));
+
 const itens = NOMES.map((nome, i) => {
   const num = i + 1;
   const li = document.createElement('li');
   li.innerHTML = `<button type="button"><img loading="lazy" alt="" src="${SPRITES}${num}.png"><small>#${String(num).padStart(4, '0')}</small><span></span></button>`;
   li.querySelector('span').textContent = nome;
   const botao = li.firstChild;
-  for (const [para, como] of EVOLUI[num] || []) {
+  if (COMO_EVOLUIU.has(num)) {
+    const [de, como] = COMO_EVOLUIU.get(num);
     const linha = document.createElement('em');
-    linha.textContent = `→ ${NOMES[para - 1]}: ${como}`;
+    linha.textContent = `De ${NOMES[de - 1]}: ${como}`;
     botao.append(linha);
   }
   botao.setAttribute('aria-pressed', capturados.has(num));

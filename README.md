@@ -44,7 +44,7 @@ Abra o endereço acima e use a opção do navegador:
 | Pokédex | Escolhe a dex regional ou nacional de um jogo |
 | Esconder capturados | Tira da aba Todos o que você já tem |
 | Linha evolutiva | A busca mostra a família inteira (ex.: Pichu, Pikachu, Raichu) |
-| Como evolui | Mostra no cartão o nível, item, troca ou condição para evoluir |
+| Como evolui | Mostra no Pokémon evoluído de quem ele vem e o nível, item, troca ou condição |
 | Barra por geração | Mostra o progresso de cada geração e permite escolher quais contam |
 | Animação / Vibração | Liga ou desliga o efeito e a vibração ao marcar (vibração não funciona no iPhone) |
 | Sem captura atual | Mostra ou esconde Victini e Zarude |
