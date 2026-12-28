@@ -15,7 +15,7 @@ let capturados = new Set();
 try { capturados = new Set(JSON.parse(localStorage.getItem(CHAVE)) || []); } catch {}
 let aba = 'todos';
 let geracao = 0; // 0 = todas
-const config = { dex: '', esconder: false, linha: false, barras: false, animar: true, vibrar: true, semCaptura: true, miticos: true, gens: GERACOES.map((_, i) => i + 1) };
+const config = { dex: '', esconder: false, linha: false, barras: false, evolucao: false, animar: true, vibrar: true, semCaptura: true, miticos: true, gens: GERACOES.map((_, i) => i + 1) };
 try { Object.assign(config, JSON.parse(localStorage.getItem(CHAVE_CONFIG))); } catch {}
 
 const DEXES = new Map(JOGOS.flatMap(j => j.dexes.map(d => [d.id, { ...d, jogo: j.jogo }])));
@@ -27,6 +27,11 @@ const itens = NOMES.map((nome, i) => {
   li.innerHTML = `<button type="button"><img loading="lazy" alt="" src="${SPRITES}${num}.png"><small>#${String(num).padStart(4, '0')}</small><span></span></button>`;
   li.querySelector('span').textContent = nome;
   const botao = li.firstChild;
+  for (const [para, como] of EVOLUI[num] || []) {
+    const linha = document.createElement('em');
+    linha.textContent = `→ ${NOMES[para - 1]}: ${como}`;
+    botao.append(linha);
+  }
   botao.setAttribute('aria-pressed', capturados.has(num));
   botao.onclick = () => {
     capturados.has(num) ? capturados.delete(num) : capturados.add(num);
@@ -95,6 +100,7 @@ function atualizar() {
   const termo = normalizar($('busca').value);
   const emConfig = aba === 'config';
   $('config').hidden = !emConfig;
+  $('lista').classList.toggle('com-evolucao', config.evolucao);
   $('lista').hidden = $('busca').hidden = $('geracoes').hidden = emConfig;
 
   // Linha evolutiva: mostra a família inteira, mesmo fora da geração ou da dex escolhida
@@ -220,7 +226,7 @@ for (let gen = 1; gen <= 9; gen++) {
 }
 if (!DEXES.has(config.dex)) config.dex = '';
 marcarDex();
-for (const id of ['esconder', 'linha', 'barras', 'animar', 'vibrar', 'semCaptura', 'miticos']) {
+for (const id of ['esconder', 'linha', 'barras', 'evolucao', 'animar', 'vibrar', 'semCaptura', 'miticos']) {
   $(id).checked = config[id];
   $(id).onchange = () => { config[id] = $(id).checked; salvarConfig(); };
 }
