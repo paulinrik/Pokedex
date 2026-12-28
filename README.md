@@ -41,11 +41,11 @@ Abra o endereço acima e use a opção do navegador:
 
 Escolha o jogo em **⚙️ → Pokédex**. Cada jogo tem sua própria lista:
 
-- **Uma versão** (ex.: Omega Ruby): mostra e marca só a lista dela.
-- **Ambos / Todos:** soma as versões do jogo. Útil para living dex.
+- **Uma versão** (ex.: Omega Ruby): mostra só os Pokémon que dá para obter nela, sem troca.
+- **Ambos / Todos:** mostra todos os Pokémon do jogo. Útil para living dex.
 - **National completa:** soma todos os jogos.
 
-Desmarcar em **Ambos** ou na **National completa** remove também das listas somadas (o app pergunta antes).
+As versões de um jogo compartilham a mesma lista: o que você marca em uma aparece em **Ambos**, e vice-versa. Desmarcar na **National completa** remove também dos jogos (o app pergunta antes).
 
 ### Configurações
 

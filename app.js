@@ -76,12 +76,12 @@ try {
 const tipoColecao = () => config.shiny ? 'shiny' : 'normal';
 const jogoAtual = () => DEXES.get(config.dex)?.jogo;
 const versaoDe = jogo => VERSOES[jogo]?.includes(config.versao[jogo]) ? config.versao[jogo] : 'ambos';
-const slotAtual = () => jogoAtual() ? `${jogoAtual()}|${versaoDe(jogoAtual())}` : 'geral';
-// Listas que a tela atual soma: geral = todas; "ambos" = o jogo inteiro; versão = só ela
+// Cada jogo tem uma lista só; a versão escolhida apenas filtra o que aparece.
+// (slots "jogo|versão" são de quando as versões eram separadas: continuam somados)
+const slotAtual = () => jogoAtual() ? `${jogoAtual()}|ambos` : 'geral';
 function slotsDaTela() {
-  const slot = slotAtual(), jogo = jogoAtual();
-  if (!jogo) return [...colecoes[tipoColecao()].keys()];
-  return versaoDe(jogo) === 'ambos' ? [slot, ...(VERSOES[jogo] || []).map(v => `${jogo}|${v}`)] : [slot];
+  const jogo = jogoAtual(), slots = [...colecoes[tipoColecao()].keys()];
+  return jogo ? slots.filter(s => s.startsWith(`${jogo}|`)) : slots;
 }
 function calcularCapturados() {
   const listas = colecoes[tipoColecao()];
@@ -91,8 +91,9 @@ function alternar(num) {
   const listas = colecoes[tipoColecao()], slot = slotAtual();
   if (capturados.has(num)) {
     const donas = slotsDaTela().filter(s => listas.get(s)?.has(num));
-    const outras = donas.filter(s => s !== slot).map(s => s === 'geral' ? 'National completa' : s.replace('|ambos', '').replace('|', ': '));
-    if (outras.length && !confirm(`Desmarcar ${NOMES[num - 1]} também em:\n${outras.join('\n')}?`)) return false;
+    // Na National completa, desmarcar apaga também dos jogos: confirma antes
+    const jogos = [...new Set(donas.filter(s => s !== 'geral').map(s => s.split('|')[0]))];
+    if (!jogoAtual() && jogos.length && !confirm(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`)) return false;
     donas.forEach(s => listas.get(s).delete(num));
   } else {
     if (!listas.has(slot)) listas.set(slot, new Set());
@@ -215,7 +216,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Configurações para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=12')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=13')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -305,7 +306,13 @@ function reagir(botao, pego) {
   vaiSumir ? setTimeout(atualizar, 260) : atualizar();
 }
 
-const permitido = p => (config.semCaptura || !SEM_CAPTURA.has(p.num)) && (config.miticos || !MITICOS.has(p.num));
+// Na visão de uma versão, somem os que só dá para pegar na outra
+function naVersao(num) {
+  const jogo = jogoAtual();
+  return !jogo || !AUSENTES[jogo]?.[versaoDe(jogo)]?.includes(num);
+}
+
+const permitido = p => naVersao(p.num) && (config.semCaptura || !SEM_CAPTURA.has(p.num)) && (config.miticos || !MITICOS.has(p.num));
 
 function atualizar() {
   const termo = normalizar($('busca').value);
