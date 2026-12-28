@@ -8,20 +8,25 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header>
-  <div class="titulo"><h1>Pokédex</h1><span id="contador" aria-live="polite"></span></div>
+  <div class="titulo"><h1>Pokédex</h1><span id="contador" aria-live="polite"></span><button type="button" id="shiny" aria-pressed="false">✨ Shiny</button></div>
   <div class="barra"><div id="progresso"></div></div>
   <input id="busca" type="search" placeholder="Buscar por nome" autocomplete="off" aria-label="Buscar por nome">
   <nav class="abas">
     <button data-aba="todos" aria-pressed="true">Todos</button>
+    <button data-aba="faltando" aria-pressed="false">Faltando</button>
     <button data-aba="capturados" aria-pressed="false">Capturados</button>
-    <button data-aba="config" aria-pressed="false">Configurações</button>
+    <button data-aba="config" aria-pressed="false" aria-label="Configurações" title="Configurações">⚙️</button>
   </nav>
   <p id="nome-dex"></p>
-  <div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div>
+  <div id="versoes" class="chips" aria-label="Versão do jogo"></div>
+  <div id="filtros">
+    <select id="tipo" aria-label="Filtrar por tipo"><option value="0">Tipo</option></select>
+    <div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div>
+  </div>
 </header>
 <main>
   <section id="config" hidden>
@@ -54,9 +59,23 @@
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
 </main>
-<script src="pokemon.js?v=11"></script>
-<script src="evolucoes.js?v=11"></script>
-<script src="data.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<dialog id="detalhe">
+  <button type="button" id="d-fechar" aria-label="Fechar">✕</button>
+  <h2 id="d-nome"></h2>
+  <img id="d-img" width="200" height="200">
+  <div id="d-tipos"></div>
+  <button type="button" id="d-marcar"></button>
+  <h3>Evolução</h3>
+  <div id="d-evolucao"></div>
+  <h3 id="d-jogo">Onde capturar</h3>
+  <ul id="d-locais"></ul>
+  <a id="d-bulba" target="_blank" rel="noopener">Ver na Bulbapedia ↗</a>
+</dialog>
+<div id="festa" role="status" hidden></div>
+<script src="pokemon.js?v=12"></script>
+<script src="evolucoes.js?v=12"></script>
+<script src="tipos.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

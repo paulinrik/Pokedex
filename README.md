@@ -32,31 +32,39 @@ Abra o endereço acima e use a opção do navegador:
 ## Como usar
 
 - **Marcar:** toque em um Pokémon. Toque de novo para desmarcar.
-- **Todos / Capturados:** veja a lista completa ou só o que você já tem.
-- **Busca:** digite parte do nome.
-- **Gerações:** use os botões **Gen 1** a **Gen 9** para filtrar.
-- **Progresso:** o contador no topo mostra quantos faltam.
+- **Todos / Faltando / Capturados:** escolha o que aparece na lista.
+- **Busca e filtros:** por nome, geração e tipo.
+- **✨ Shiny:** troca para os sprites brilhantes, com uma lista separada.
+- **Detalhes:** toque no **i** (ou segure no cartão) para ver imagem grande, tipos, evoluções e onde capturar no jogo escolhido.
 
-### Aba Configurações
+### Listas por jogo
+
+Escolha o jogo em **⚙️ → Pokédex**. Cada jogo tem sua própria lista:
+
+- **Uma versão** (ex.: Omega Ruby): mostra e marca só a lista dela.
+- **Ambos / Todos:** soma as versões do jogo. Útil para living dex.
+- **National completa:** soma todos os jogos.
+
+Desmarcar em **Ambos** ou na **National completa** remove também das listas somadas (o app pergunta antes).
+
+### Configurações
 
 | Opção | O que faz |
 |---|---|
-| Pokédex | Escolhe a dex regional ou nacional de um jogo |
 | Esconder capturados | Tira da aba Todos o que você já tem |
-| Linha evolutiva | A busca mostra a família inteira (ex.: Pichu, Pikachu, Raichu) |
-| Como evolui | Mostra no Pokémon evoluído de quem ele vem e o nível, item, troca ou condição |
-| Barra por geração | Mostra o progresso de cada geração e permite escolher quais contam |
-| Animação / Vibração | Liga ou desliga o efeito e a vibração ao marcar (vibração não funciona no iPhone) |
-| Sem captura atual | Mostra ou esconde Victini e Zarude |
-| Míticos | Mostra ou esconde todos os míticos |
+| Linha evolutiva | A busca mostra a família inteira |
+| Nível ou método de evolução | Mostra no Pokémon evoluído como obtê-lo |
+| Barra por geração | Progresso de cada geração |
+| Animação / Vibração | Efeitos ao marcar (vibração não funciona no iPhone) |
+| Sem captura atual / Míticos | Mostra ou esconde esses Pokémon |
 
-## Onde ficam os dados
+## Levar para outro aparelho
 
-A lista de capturados fica salva só no aparelho e é a mesma para todos os jogos.
+As listas ficam salvas só no aparelho. O app Android e o navegador são **separados**.
 
-- O app do Android e o navegador têm listas **separadas**. Para passar de um para outro, vá em **Configurações → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**.
-- Desinstalar o app do Android ou limpar os dados apaga a lista.
-- Abra o app com internet na primeira vez. As imagens ficam disponíveis sem internet depois de carregadas uma vez.
+Vá em **⚙️ → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**. O código leva todas as listas.
+
+Desinstalar o app ou limpar os dados apaga as listas, então guarde um código como backup. Os locais de captura vêm do PokeAPI e podem estar incompletos; Brilliant Diamond/Shining Pearl, Legends e Scarlet/Violet ainda não têm esses dados.
 
 ## Para desenvolver
 

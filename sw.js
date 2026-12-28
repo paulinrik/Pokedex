@@ -1,5 +1,5 @@
-const CACHE = 'pokedex-v11';
-const ARQUIVOS = ['./', 'index.html', 'style.css?v=11', 'app.js?v=11', 'pokemon.js?v=11', 'evolucoes.js?v=11', 'data.js?v=11', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pokedex-v12';
+const ARQUIVOS = ['./', 'index.html', 'style.css?v=12', 'app.js?v=12', 'pokemon.js?v=12', 'evolucoes.js?v=12', 'data.js?v=12', 'tipos.js?v=12', 'locais.json?v=12', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
