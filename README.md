@@ -71,6 +71,10 @@ Vá em **Ajustes → Transferir para outro aparelho**, toque em **Copiar meu có
 
 Desinstalar o app ou limpar os dados apaga as listas, então guarde um código como backup. Os locais de captura vêm do PokeAPI e podem estar incompletos; Brilliant Diamond/Shining Pearl, Legends e Scarlet/Violet ainda não têm esses dados.
 
+## Novidades
+
+Veja as [notas de atualização](CHANGELOG.md).
+
 ## Para desenvolver
 
 Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). O instalador do Windows abre o site publicado. O APK leva uma cópia do app, então precisa ser gerado de novo a cada mudança (`instalar/fontes/android/build.sh`).

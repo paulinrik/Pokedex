@@ -1,0 +1,30 @@
+# Notas de atualização
+
+## 29/12/2026 — APK 2.1
+
+- Novo layout, com abas embaixo (Todos, Faltando, Capturados e Ajustes).
+- Cartões, barras de progresso e ficha do Pokémon redesenhados.
+- Botão **Desfazer** para toques sem querer.
+- No Android, o botão voltar fecha a ficha ou sai dos Ajustes.
+
+## 29/12/2026 — APK 2.0
+
+- O app Android funciona sem internet: telas e imagens vão dentro do APK.
+
+## 28/12/2026 — APK 1.1
+
+- Animação e vibração ao marcar, com opção de desligar.
+- Mostra no Pokémon evoluído como obtê-lo (nível, item, troca etc.).
+- Listas por jogo, com cada versão ou **Ambos**, mostrando só os Pokémon de cada uma.
+- Aba **Faltando**, filtro por tipo, ficha com detalhes, modo shiny e comemoração.
+- Exportar e importar as listas entre aparelhos.
+- Primal Kyogre/Groudon no cartão de ORAS, renders 3D no de BD/SP e botões Regional/National mais claros.
+
+## 27/12/2026 — Primeira versão (APK 1.0)
+
+- Checklist com os 1025 Pokémon, filtro por geração, busca por nome e capturados.
+- Ajustes: esconder capturados, linha evolutiva na busca, progresso por geração e Pokédex de cada jogo.
+- Opções para esconder Pokémon sem captura atual e míticos.
+- Cartões coloridos para escolher o jogo.
+- Instaladores para Android e Windows.
+- Correções de cache nas telas de configuração e busca.
