@@ -13,6 +13,8 @@ Marque os Pokémon que você já capturou, entre os 1025 da Pokédex Nacional.
 3. Se o Android pedir, permita que o navegador instale apps desconhecidos.
 4. Toque em **Instalar** e abra o app **Pokédex**.
 
+O app Android **funciona sem internet**: ele leva as telas e as imagens dentro do APK. Para receber novidades, baixe o APK novo e instale por cima, **sem desinstalar**, para não perder as listas.
+
 ### Windows (10 ou 11)
 
 1. Baixe o [Pokedex-Instalar.exe](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex-Instalar.exe).
@@ -68,7 +70,7 @@ Desinstalar o app ou limpar os dados apaga as listas, então guarde um código c
 
 ## Para desenvolver
 
-Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). Os dois instaladores abrem o site publicado, então mudanças no app chegam sem reinstalar.
+Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). O instalador do Windows abre o site publicado. O APK leva uma cópia do app, então precisa ser gerado de novo a cada mudança (`instalar/fontes/android/build.sh`).
 
 ## Créditos
 
