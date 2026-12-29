@@ -8,6 +8,8 @@ Marque os Pokémon que você já capturou, entre os 1025 da Pokédex Nacional.
 
 ### Android (7.0 ou mais novo)
 
+Versão atual do APK: **2.1** (novo layout, abas embaixo, botão **Desfazer** e o botão voltar do Android fecha a ficha ou sai dos Ajustes).
+
 1. No celular, baixe o [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Toque no arquivo baixado.
 3. Se o Android pedir, permita que o navegador instale apps desconhecidos.
@@ -34,7 +36,8 @@ Abra o endereço acima e use a opção do navegador:
 ## Como usar
 
 - **Marcar:** toque em um Pokémon. Toque de novo para desmarcar.
-- **Todos / Faltando / Capturados:** escolha o que aparece na lista.
+- **Desfazer:** depois de um toque sem querer, use o botão **Desfazer** que aparece na tela.
+- **Todos / Faltando / Capturados:** escolha o que aparece na lista, pelas abas de baixo.
 - **Busca e filtros:** por nome, geração e tipo.
 - **✨ Shiny:** troca para os sprites brilhantes, com uma lista separada.
 - **Detalhes:** toque no **i** (ou segure no cartão) para ver imagem grande, tipos, evoluções e onde capturar no jogo escolhido.
@@ -55,8 +58,8 @@ As versões de um jogo compartilham a mesma lista: o que você marca em uma apar
 |---|---|
 | Esconder capturados | Tira da aba Todos o que você já tem |
 | Linha evolutiva | A busca mostra a família inteira |
-| Nível ou método de evolução | Mostra no Pokémon evoluído como obtê-lo |
-| Barra por geração | Progresso de cada geração |
+| Como evolui | Mostra no Pokémon evoluído como obtê-lo |
+| Progresso por geração | Progresso de cada geração; toque em uma para filtrar |
 | Animação / Vibração | Efeitos ao marcar (vibração não funciona no iPhone) |
 | Sem captura atual / Míticos | Mostra ou esconde esses Pokémon |
 
