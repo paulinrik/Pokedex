@@ -8,41 +8,45 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header>
-  <div class="titulo"><h1>Pokédex</h1><span id="contador" aria-live="polite"></span><button type="button" id="shiny" aria-pressed="false">✨ Shiny</button></div>
-  <div class="barra"><div id="progresso"></div></div>
-  <input id="busca" type="search" placeholder="Buscar por nome" autocomplete="off" aria-label="Buscar por nome">
-  <nav class="abas">
-    <button data-aba="todos" aria-pressed="true">Todos</button>
-    <button data-aba="faltando" aria-pressed="false">Faltando</button>
-    <button data-aba="capturados" aria-pressed="false">Capturados</button>
-    <button data-aba="config" aria-pressed="false" aria-label="Configurações" title="Configurações">⚙️</button>
-  </nav>
-  <p id="nome-dex"></p>
-  <div id="versoes" class="chips" aria-label="Versão do jogo"></div>
-  <div id="filtros">
-    <select id="tipo" aria-label="Filtrar por tipo"><option value="0">Tipo</option></select>
-    <div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div>
+  <div class="titulo"><i class="bola" aria-hidden="true"></i><h1>Pokédex</h1><button type="button" id="shiny" aria-pressed="false">✨ Shiny</button></div>
+  <div class="painel">
+    <div class="numeros"><span id="contador" aria-live="polite"></span><strong id="percentual"></strong></div>
+    <div class="barra"><div id="progresso"></div></div>
+    <p id="nome-dex"></p>
   </div>
 </header>
+<div class="ferramentas">
+  <div class="linha-busca">
+    <input id="busca" type="search" placeholder="Buscar por nome" autocomplete="off" aria-label="Buscar por nome">
+    <select id="tipo" aria-label="Filtrar por tipo"><option value="0">Tipo</option></select>
+  </div>
+  <div id="versoes" class="chips segmentos" aria-label="Versão do jogo"></div>
+  <div id="filtros"><div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div></div>
+</div>
 <main>
   <section id="config" hidden>
+    <h2>Jogo</h2>
     <details id="seletor">
       <summary>Pokédex: <strong id="dex-atual"></strong><span>Trocar</span></summary>
       <div id="jogos"></div>
     </details>
-    <label class="opcao"><input type="checkbox" id="esconder"> Esconder capturados na aba Todos</label>
-    <label class="opcao"><input type="checkbox" id="linha"> Mostrar linha evolutiva completa na busca</label>
-    <label class="opcao"><input type="checkbox" id="evolucao"> Mostrar nível ou método de evolução</label>
-    <label class="opcao"><input type="checkbox" id="barras"> Barra de progresso por geração</label>
-    <label class="opcao"><input type="checkbox" id="animar"> Animação ao marcar e desmarcar</label>
-    <label class="opcao"><input type="checkbox" id="vibrar"> Vibrar ao marcar e desmarcar</label>
-    <label class="opcao"><input type="checkbox" id="semCaptura"> Mostrar Pokémon sem captura atual (Victini e Zarude)</label>
-    <label class="opcao"><input type="checkbox" id="miticos"> Mostrar todos os míticos (inclui Mew)</label>
+    <h2>Lista</h2>
+    <label class="opcao"><span><b>Esconder capturados</b><small>Somem da aba Todos</small></span><input type="checkbox" role="switch" id="esconder"></label>
+    <label class="opcao"><span><b>Linha evolutiva na busca</b><small>Mostra a família inteira</small></span><input type="checkbox" role="switch" id="linha"></label>
+    <label class="opcao"><span><b>Como evolui</b><small>Nível, item ou troca no cartão</small></span><input type="checkbox" role="switch" id="evolucao"></label>
+    <label class="opcao"><span><b>Progresso por geração</b><small>Toque em uma geração para filtrar</small></span><input type="checkbox" role="switch" id="barras"></label>
     <fieldset id="escolha-gens" hidden><legend>Gerações contabilizadas</legend></fieldset>
+    <h2>Ao marcar</h2>
+    <label class="opcao"><span><b>Animação</b><small>Efeito no cartão e confete</small></span><input type="checkbox" role="switch" id="animar"></label>
+    <label class="opcao"><span><b>Vibração</b><small>Vibra ao marcar e desmarcar</small></span><input type="checkbox" role="switch" id="vibrar"></label>
+    <h2>O que aparece</h2>
+    <label class="opcao"><span><b>Sem captura atual</b><small>Victini e Zarude</small></span><input type="checkbox" role="switch" id="semCaptura"></label>
+    <label class="opcao"><span><b>Míticos</b><small>Todos, incluindo Mew</small></span><input type="checkbox" role="switch" id="miticos"></label>
+    <h2>Backup</h2>
     <fieldset id="backup"><legend>Transferir para outro aparelho</legend>
       <button type="button" id="copiar">Copiar meu código</button>
       <textarea id="codigo" rows="4" placeholder="No outro aparelho, cole o código aqui" aria-label="Código de backup" spellcheck="false"></textarea>
@@ -59,8 +63,20 @@
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
 </main>
+<nav class="abas">
+  <button type="button" data-aba="todos" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Todos</span><b id="n-todos" aria-hidden="true"></b></button>
+  <button type="button" data-aba="faltando" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3.6 2.7"/></svg><span>Faltando</span><b id="n-faltando" aria-hidden="true"></b></button>
+  <button type="button" data-aba="capturados" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h5.7m5.6 0h5.7"/><circle cx="12" cy="12" r="2.8"/></svg><span>Capturados</span><b id="n-capturados" aria-hidden="true"></b></button>
+  <button type="button" data-aba="config" aria-pressed="false" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></button>
+</nav>
+<button type="button" id="topo" aria-label="Voltar ao topo" hidden>↑</button>
+<div id="desfazer" role="status" hidden><span></span><button type="button">Desfazer</button></div>
 <dialog id="detalhe">
-  <button type="button" id="d-fechar" aria-label="Fechar">✕</button>
+  <div class="d-barra">
+    <button type="button" id="d-ant" aria-label="Pokémon anterior">‹</button>
+    <button type="button" id="d-prox" aria-label="Próximo Pokémon">›</button>
+    <button type="button" id="d-fechar" aria-label="Fechar">✕</button>
+  </div>
   <h2 id="d-nome"></h2>
   <img id="d-img" width="200" height="200">
   <div id="d-tipos"></div>
@@ -72,11 +88,11 @@
   <a id="d-bulba" target="_blank" rel="noopener">Ver na Bulbapedia ↗</a>
 </dialog>
 <div id="festa" role="status" hidden></div>
-<script src="pokemon.js?v=13"></script>
-<script src="evolucoes.js?v=13"></script>
-<script src="exclusivos.js?v=13"></script>
-<script src="tipos.js?v=13"></script>
-<script src="data.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="pokemon.js?v=14"></script>
+<script src="evolucoes.js?v=14"></script>
+<script src="exclusivos.js?v=14"></script>
+<script src="tipos.js?v=14"></script>
+<script src="data.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

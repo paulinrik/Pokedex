@@ -119,7 +119,7 @@ const itens = NOMES.map((nome, i) => {
   const num = i + 1;
   const tipos = TIPOS[i];
   const li = document.createElement('li');
-  li.innerHTML = `<button type="button" class="card"><img loading="lazy" alt=""><small></small><span></span><i></i></button><button type="button" class="info">i</button>`;
+  li.innerHTML = `<button type="button" class="card"><img loading="lazy" alt="" width="96" height="96"><small></small><span></span><i></i></button><button type="button" class="info">i</button>`;
   li.style.setProperty('--tipo', CORES_TIPOS[tipos[0] - 1]);
   li.style.setProperty('--tipo2', CORES_TIPOS[(tipos[1] || tipos[0]) - 1]);
   li.querySelector('span').textContent = nome;
@@ -140,12 +140,24 @@ const itens = NOMES.map((nome, i) => {
   return { num, li, botao, img: li.querySelector('img'), tipos, familia, estagio, gen: geracaoDe(num), busca: normalizar(nome), rotulo: li.querySelector('small') };
 });
 
-function marcar(num) {
+// Aviso com "Desfazer", para toques sem querer
+let fimDesfazer;
+function oferecerDesfazer(num, pego) {
+  const caixa = $('desfazer');
+  caixa.querySelector('span').textContent = `${NOMES[num - 1]} ${pego ? 'capturado' : 'desmarcado'}`;
+  caixa.querySelector('button').onclick = () => { caixa.hidden = true; marcar(num, false); };
+  caixa.hidden = false;
+  clearTimeout(fimDesfazer);
+  fimDesfazer = setTimeout(() => { caixa.hidden = true; }, 4000);
+}
+
+function marcar(num, comAviso = true) {
   const p = itens[num - 1];
   if (!alternar(num)) return;
   const pego = capturados.has(num);
   p.botao.setAttribute('aria-pressed', pego);
   reagir(p.botao, pego);
+  if (comAviso) oferecerDesfazer(num, pego);
   if (pego) comemorar(p);
 }
 
@@ -201,10 +213,35 @@ async function abrirDetalhe(num) {
   }));
   $('d-bulba').hidden = noApp;
   $('d-bulba').href = `https://bulbapedia.bulbagarden.net/wiki/${encodeURIComponent(nome.replaceAll(' ', '_'))}_(Pok%C3%A9mon)#Game_locations`;
+  d.style.setProperty('--tipo', CORES_TIPOS[p.tipos[0] - 1]);
+  atualizarSetas();
   if (!d.open) d.showModal();
   d.scrollTop = 0;
   mostrarLocais(num);
 }
+// Anterior/próximo seguem a lista que está na tela
+let naTela = [];
+function vizinho(passo) {
+  const i = naTela.indexOf(aberto);
+  return i < 0 ? undefined : naTela[i + passo];
+}
+function atualizarSetas() {
+  $('d-ant').disabled = !vizinho(-1);
+  $('d-prox').disabled = !vizinho(1);
+}
+$('d-ant').onclick = () => { const n = vizinho(-1); if (n) abrirDetalhe(n); };
+$('d-prox').onclick = () => { const n = vizinho(1); if (n) abrirDetalhe(n); };
+
+// Botão voltar do Android: fecha a ficha ou sai dos ajustes. false = pode fechar o app.
+window.voltar = () => {
+  if ($('detalhe').open) { $('detalhe').close(); return true; }
+  if (aba !== 'todos') { document.querySelector('[data-aba="todos"]').click(); return true; }
+  return false;
+};
+
+addEventListener('scroll', () => { $('topo').hidden = scrollY < 900; }, { passive: true });
+$('topo').onclick = () => scrollTo({ top: 0, behavior: config.animar ? 'smooth' : 'auto' });
+
 function atualizarBotaoDetalhe() {
   const pego = capturados.has(aberto);
   $('d-marcar').textContent = pego ? '✓ Capturado (tocar para desmarcar)' : 'Marcar como capturado';
@@ -214,9 +251,9 @@ async function mostrarLocais(num) {
   const jogo = jogoAtual(), caixa = $('d-locais');
   const escrever = (...linhas) => caixa.replaceChildren(...linhas.map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
-  if (!jogo) return escrever('Escolha um jogo em Configurações para ver os locais.');
+  if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=13')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=14')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -318,6 +355,7 @@ function atualizar() {
   const termo = normalizar($('busca').value);
   const emConfig = aba === 'config';
   $('config').hidden = !emConfig;
+  document.body.classList.toggle('ajustes', emConfig);
   $('lista').classList.toggle('com-evolucao', config.evolucao);
   $('lista').hidden = $('busca').hidden = $('geracoes').hidden = $('filtros').hidden = emConfig;
   $('versoes').hidden = !VERSOES[jogoAtual()];
@@ -342,6 +380,14 @@ function atualizar() {
     return porFamilia || !(config.esconder && pego);
   });
 
+  naTela = visiveis.map(p => p.num);
+  // Quantidades nas abas (respeitam geração e tipo)
+  const base = naDex.filter(p => daGeracao(p) && (!tipoFiltro || p.tipos.includes(tipoFiltro)));
+  const tem = base.filter(p => capturados.has(p.num)).length;
+  $('n-todos').textContent = base.length;
+  $('n-faltando').textContent = base.length - tem;
+  $('n-capturados').textContent = tem;
+
   // Só reorganiza os cartões quando a ordem muda
   const ordem = visiveis.map(p => p.num).join();
   if (ordem !== ordemNaTela) {
@@ -361,15 +407,21 @@ function atualizar() {
     geracao ? p.gen === geracao : !config.barras || config.gens.includes(p.gen));
   const [pegos, total] = conta(contabilizados);
   $('contador').textContent = `${pegos} de ${total} ${config.shiny ? 'shiny' : 'capturados'}`;
+  const porcento = total ? Math.floor(pegos / total * 100) : 0;
+  $('percentual').textContent = pegos && !porcento ? '<1%' : `${porcento}%`;
   $('progresso').style.width = `${total ? pegos / total * 100 : 0}%`;
 
   $('por-geracao').hidden = !config.barras || emConfig;
   $('por-geracao').replaceChildren(...config.gens.toSorted((a, b) => a - b).flatMap(g => {
     const [p, t] = conta(naDex.filter(x => x.gen === g));
     if (!t) return [];
-    const div = document.createElement('div');
-    div.innerHTML = `<span>Gen ${g}</span><progress max="${t}" value="${p}"></progress><span>${p}/${t}</span>`;
-    return [div];
+    const bloco = document.createElement('button');
+    bloco.type = 'button';
+    bloco.className = p === t ? 'completa' : '';
+    bloco.setAttribute('aria-pressed', geracao === g);
+    bloco.innerHTML = `<span><b>Gen ${g}</b> ${p}/${t}</span><i><i style="width:${p / t * 100}%"></i></i>`;
+    bloco.onclick = () => $('geracoes').children[geracao === g ? 0 : g].click();
+    return [bloco];
   }));
 
   $('vazio').hidden = emConfig || visiveis.length > 0;

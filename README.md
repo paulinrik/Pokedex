@@ -41,7 +41,7 @@ Abra o endereço acima e use a opção do navegador:
 
 ### Listas por jogo
 
-Escolha o jogo em **⚙️ → Pokédex**. Cada jogo tem sua própria lista:
+Escolha o jogo em **Ajustes → Pokédex**. Cada jogo tem sua própria lista:
 
 - **Uma versão** (ex.: Omega Ruby): mostra só os Pokémon que dá para obter nela, sem troca.
 - **Ambos / Todos:** mostra todos os Pokémon do jogo. Útil para living dex.
@@ -49,7 +49,7 @@ Escolha o jogo em **⚙️ → Pokédex**. Cada jogo tem sua própria lista:
 
 As versões de um jogo compartilham a mesma lista: o que você marca em uma aparece em **Ambos**, e vice-versa. Desmarcar na **National completa** remove também dos jogos (o app pergunta antes).
 
-### Configurações
+### Ajustes
 
 | Opção | O que faz |
 |---|---|
@@ -64,7 +64,7 @@ As versões de um jogo compartilham a mesma lista: o que você marca em uma apar
 
 As listas ficam salvas só no aparelho. O app Android e o navegador são **separados**.
 
-Vá em **⚙️ → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**. O código leva todas as listas.
+Vá em **Ajustes → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**. O código leva todas as listas.
 
 Desinstalar o app ou limpar os dados apaga as listas, então guarde um código como backup. Os locais de captura vêm do PokeAPI e podem estar incompletos; Brilliant Diamond/Shining Pearl, Legends e Scarlet/Violet ainda não têm esses dados.
 

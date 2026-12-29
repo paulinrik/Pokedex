@@ -3,6 +3,7 @@ package io.github.paulinrik.pokedex;
 import android.app.Activity;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.WebChromeClient;
@@ -21,6 +22,8 @@ import java.util.Map;
  * O endereço continua o do site, para a lista salva ser a mesma das versões antigas.
  */
 public class MainActivity extends Activity {
+    private WebView web;
+
     private static final String SITE = "https://paulinrik.github.io/Pokedex/";
     private static final String SPRITES =
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
@@ -35,7 +38,7 @@ public class MainActivity extends Activity {
                 return local(pedido.getUrl());
             }
         });
-        WebView web = new WebView(this);
+        web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setWebChromeClient(new WebChromeClient());
@@ -47,6 +50,17 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(SITE);
+    }
+
+    /** Botão voltar: a página decide se há algo para fechar. */
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.voltar ? window.voltar() : false", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String tratou) {
+                if (!"true".equals(tratou)) finish();
+            }
+        });
     }
 
     /** Resposta vinda do APK, ou null para endereços que não são do app. */
