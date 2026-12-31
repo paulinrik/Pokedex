@@ -1,5 +1,9 @@
 # Notas de atualização
 
+## 31/12/2026 — APK 2.2
+
+- Marcar ou desmarcar um Pokémon não faz mais a tela voltar ao topo (acontecia nas abas Faltando e Capturados e com **Esconder capturados**).
+
 ## 29/12/2026 — APK 2.1
 
 - Novo layout, com abas embaixo (Todos, Faltando, Capturados e Ajustes).

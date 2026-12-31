@@ -253,7 +253,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=14')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=15')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -392,7 +392,10 @@ function atualizar() {
   const ordem = visiveis.map(p => p.num).join();
   if (ordem !== ordemNaTela) {
     ordemNaTela = ordem;
-    $('lista').replaceChildren(...visiveis.map(p => p.li));
+    // Mexe só no que mudou: esvaziar a lista inteira jogava a tela para o topo
+    const lista = $('lista'), manter = new Set(visiveis.map(p => p.li));
+    for (const li of [...lista.children]) if (!manter.has(li)) li.remove();
+    visiveis.forEach((p, i) => { if (lista.children[i] !== p.li) lista.insertBefore(p.li, lista.children[i] || null); });
   }
   for (const p of visiveis) {
     if (p.img.getAttribute('src') !== sprite(p.num)) p.img.src = sprite(p.num);
