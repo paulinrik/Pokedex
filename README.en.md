@@ -92,7 +92,13 @@ Lists are stored on the device. The Android app and browser keep separate lists.
 
 Go to **Settings → Transfer to another device**, select **Copy my code**, paste it on the other device, then choose **Merge** or **Replace**. The code includes all lists and catch dates.
 
-Uninstalling the app or clearing its data deletes the lists, so keep a backup code. Catch locations come from PokeAPI and may be incomplete; Brilliant Diamond/Shining Pearl, Legends, and Scarlet/Violet do not have these data yet.
+Uninstalling the app or clearing its data deletes the lists, so keep a backup code.
+
+### Encounter data limits
+
+The details screen calls this section **Recorded locations** because a location does not guarantee a wild encounter. `locais.json` stores Pokémon, location, and game versions; it drops the encounter method, time, weather, rate, and other conditions. It may include gifts and special encounters, and it is incomplete. Coverage currently goes through Sword/Shield; Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet, and Legends: Z-A do not have these data yet.
+
+Known PokeAPI gaps include [in-game trades](https://github.com/PokeAPI/pokeapi/issues/1451), [Ruby/Sapphire/Emerald swarms](https://github.com/PokeAPI/pokeapi/issues/1471), the [HeartGold/SoulSilver Pokéwalker](https://github.com/PokeAPI/pokeapi/issues/1458), [Omega Ruby/Alpha Sapphire fishing, surfing, and underwater encounters](https://github.com/PokeAPI/pokeapi/issues/1456), and [special encounters in X/Y, Sun/Moon, and Ultra Sun/Ultra Moon](https://github.com/PokeAPI/pokeapi/issues/1454). Check [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page) or [Serebii's area guides](https://www.serebii.net/pokearth/) for the method. For example, Sword/Shield starters are gifts in Postwick, not wild encounters on Route 1 ([gifts](https://www.serebii.net/swordshield/gift.shtml), [Route 1](https://www.serebii.net/pokearth/galar/route1.shtml)).
 
 ## Compatibility
 
@@ -124,7 +130,7 @@ npm test
 | `app.js`, `estatisticas.js` | App behavior |
 | `data.js`, `pokemon.js`, `tipos.js`, `evolucoes.js` | Data generated from PokeAPI |
 | `exclusivos.js` | Pokémon unavailable in each version |
-| `locais.json` | Catch locations from PokeAPI |
+| `locais.json` | Locations by game and version (PokeAPI; method/conditions omitted) |
 | `i18n.js` | Portuguese and English interface text |
 
 Installer sources are in [`instalar/fontes`](instalar/fontes). The Windows installer opens the published website. The APK includes a copy of the app and must be rebuilt when the app changes (`instalar/fontes/android/build.sh`).
