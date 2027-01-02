@@ -717,6 +717,7 @@ addEventListener('idioma-alterado', () => {
   }
   $('jogos').replaceChildren();
   montarCartoes($('jogos'), escolherDex);
+  aplicarDex();
   marcarDex();
   seletorEstat = null;
   atualizar();
