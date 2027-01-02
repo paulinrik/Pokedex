@@ -222,7 +222,7 @@ function mostrarEstatisticas() {
   escopo ||= { dex: config.dex, versao: dex ? versaoDe(dex.jogo) : 'ambos' };
   const r = resumo(escopo.dex, escopo.versao);
   const partes = [seletores()];
-  if (config.shiny) partes.push(criar('p', { className: 'nota', textContent: '✨ Mostrando as listas shiny.' }));
+  if (config.shiny) partes.push(criar('p', { className: 'nota', textContent: tr('✨ Mostrando as listas shiny.', '✨ Showing shiny lists.') }));
   partes.push(bloco('Progresso', criar('div', { className: 'numeros-est' },
     numeroGrande(r.pegos, tr('capturados', 'caught')), numeroGrande(r.total - r.pegos, tr('faltando', 'missing')),
     numeroGrande(r.pegos && !r.porcento ? '<1%' : `${r.porcento}%`, r.completa ? tr('completa 🏆', 'complete 🏆') : `${tr('de', 'of')} ${r.total}`))));
