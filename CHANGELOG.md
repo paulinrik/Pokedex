@@ -1,5 +1,12 @@
 # Notas de atualização
 
+## 01/01/2027 — APK 2.3
+
+- Nova aba **Estatísticas** em Ajustes, por Pokédex e versão: capturas por dia, semana, mês e ano, dias até completar, sequências, recordes, previsão, gerações, tipos e Pokédex completas.
+- O app passa a guardar a data de cada captura (o que já estava marcado fica sem data).
+- O código de backup leva as datas.
+- **Desfazer** agora devolve o Pokémon às mesmas listas de antes.
+
 ## 31/12/2026 — APK 2.2
 
 - Marcar ou desmarcar um Pokémon não faz mais a tela voltar ao topo (acontecia nas abas Faltando e Capturados e com **Esconder capturados**).

@@ -1,0 +1,226 @@
+// Aba de estatísticas (dentro dos Ajustes). Usa os dados e funções do app.js.
+let subaba = 'ajustes';
+let escopo = null; // { dex, versao } mostrado nas estatísticas
+let periodo = 'dia';
+
+const diaDe = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+const dataDoDia = dia => new Date(dia * 864e5).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const criar = (tag, props = {}, ...filhos) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...filhos);
+  return el;
+};
+
+// Números que uma Pokédex (e versão) exige, respeitando os Ajustes "O que aparece"
+function exigidos(dexId, versao) {
+  const dex = DEXES.get(dexId);
+  const nums = dex ? dex.lista.map(([n]) => n) : NOMES.map((_, i) => i + 1);
+  const fora = dex && AUSENTES[dex.jogo]?.[versao];
+  return nums.filter(n => !fora?.includes(n) && (config.semCaptura || !SEM_CAPTURA.has(n)) && (config.miticos || !MITICOS.has(n)));
+}
+
+// Número -> data da captura (0 = marcado antes de o app guardar datas)
+function capturasDe(dexId) {
+  const jogo = DEXES.get(dexId)?.jogo, tipo = tipoColecao(), mapa = new Map();
+  for (const [slot, set] of colecoes[tipo]) {
+    if (jogo && !slot.startsWith(`${jogo}|`)) continue;
+    for (const n of set) {
+      const quando = datas[tipo]?.[slot]?.[n] || 0, antes = mapa.get(n);
+      // Sem data é anterior a qualquer data registrada
+      mapa.set(n, antes === undefined ? quando : Math.min(antes, quando));
+    }
+  }
+  return mapa;
+}
+
+function resumo(dexId, versao) {
+  const nums = exigidos(dexId, versao), capturas = capturasDe(dexId);
+  const pegos = nums.filter(n => capturas.has(n));
+  const quando = pegos.map(n => capturas.get(n));
+  const comData = quando.filter(Boolean).sort((a, b) => a - b);
+  const semData = quando.length - comData.length;
+  const completa = nums.length > 0 && pegos.length === nums.length;
+  const inicio = !semData && comData.length ? comData[0] : 0;
+  const fim = completa && comData.length ? comData.at(-1) : 0;
+  return { nums, capturas, total: nums.length, pegos: pegos.length, comData, semData, completa, inicio, fim,
+    porcento: nums.length ? Math.floor(pegos.length / nums.length * 100) : 0 };
+}
+
+const nomeDex = d => d ? `${d.jogo} · ${d.nome.replace('Regional: ', 'Regional ')}` : 'National completa';
+const textoConclusao = r => {
+  if (!r.fim) return 'completada antes de o app guardar datas';
+  if (!r.inicio) return `em ${dataDoDia(diaDe(r.fim))}`;
+  const dias = diaDe(r.fim) - diaDe(r.inicio);
+  return `${dias ? `em ${plural(dias, 'dia', 'dias')}` : 'no mesmo dia'} (${dataDoDia(diaDe(r.inicio))} a ${dataDoDia(diaDe(r.fim))})`;
+};
+
+// Quantidade de capturas em cada dia, semana, mês ou ano
+function serie(comData, tipo) {
+  const chave = ms => {
+    const d = new Date(ms);
+    if (tipo === 'ano') return d.getFullYear();
+    if (tipo === 'mes') return d.getFullYear() * 12 + d.getMonth();
+    const dia = diaDe(ms);
+    return tipo === 'dia' ? dia : Math.floor((dia + 3) / 7); // semanas começam na segunda
+  };
+  const conta = new Map();
+  for (const ms of comData) conta.set(chave(ms), (conta.get(chave(ms)) || 0) + 1);
+  const hoje = chave(Date.now());
+  const quantos = { dia: 14, semana: 12, mes: 12, ano: 5 }[tipo];
+  return Array.from({ length: quantos }, (_, i) => {
+    const k = hoje - quantos + 1 + i;
+    const curto = dia => dataDoDia(dia).slice(0, 5);
+    const rotulo = tipo === 'ano' ? String(k)
+      : tipo === 'mes' ? `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][((k % 12) + 12) % 12]}/${String(Math.floor(k / 12)).slice(2)}`
+      : tipo === 'semana' ? `semana de ${curto(k * 7 - 3)}` : curto(k);
+    return { rotulo, n: conta.get(k) || 0 };
+  });
+}
+
+function sequencias(comData) {
+  const dias = [...new Set(comData.map(diaDe))];
+  const porDia = new Map();
+  for (const ms of comData) porDia.set(diaDe(ms), (porDia.get(diaDe(ms)) || 0) + 1);
+  let melhor = 0, atual = 0;
+  dias.forEach((d, i) => { atual = i && d === dias[i - 1] + 1 ? atual + 1 : 1; melhor = Math.max(melhor, atual); });
+  // A sequência continua valendo se a última captura foi hoje ou ontem
+  if (!dias.length || diaDe(Date.now()) - dias.at(-1) > 1) atual = 0;
+  const recorde = [...porDia].sort((a, b) => b[1] - a[1])[0];
+  return { dias: dias.length, melhor, atual, recorde };
+}
+
+const bloco = (titulo, ...filhos) => criar('section', { className: 'quadro' }, criar('h3', { textContent: titulo }), ...filhos);
+const numeroGrande = (valor, legenda) => criar('div', {}, criar('strong', { textContent: valor }), criar('small', { textContent: legenda }));
+const linhaDado = (nome, valor) => criar('li', {}, criar('span', { textContent: nome }), criar('b', { textContent: valor }));
+const linhaBarra = (nome, n, total, valor = `${n}/${total}`) => {
+  const barra = criar('i', {}, criar('i'));
+  barra.firstChild.style.width = `${total ? n / total * 100 : 0}%`;
+  return criar('li', { className: 'com-barra' }, criar('span', { textContent: nome }), criar('b', { textContent: valor }), barra);
+};
+
+function seletores() {
+  const jogo = DEXES.get(escopo.dex)?.jogo;
+  const dex = criar('select', { ariaLabel: 'Pokédex' }, new Option('National completa (tudo somado)', ''));
+  for (const j of JOGOS) {
+    const grupo = criar('optgroup', { label: j.jogo });
+    grupo.append(...j.dexes.map(d => new Option(nomeDex({ ...d, jogo: j.jogo }), d.id)));
+    dex.append(grupo);
+  }
+  dex.value = escopo.dex;
+  dex.onchange = () => { escopo = { dex: dex.value, versao: 'ambos' }; mostrarEstatisticas(); };
+  const caixa = criar('div', { className: 'seletores' }, dex);
+  if (VERSOES[jogo]) {
+    const versao = criar('select', { ariaLabel: 'Versão' },
+      ...VERSOES[jogo].map(v => new Option(v, v)), new Option(rotuloJuntos(jogo), 'ambos'));
+    versao.value = escopo.versao;
+    versao.onchange = () => { escopo.versao = versao.value; mostrarEstatisticas(); };
+    caixa.append(versao);
+  }
+  return caixa;
+}
+
+function quadroPeriodos(r) {
+  const atuais = ['dia', 'semana', 'mes', 'ano'].map(t => serie(r.comData, t).at(-1).n);
+  const dados = serie(r.comData, periodo), maior = Math.max(1, ...dados.map(d => d.n));
+  const botoes = criar('div', { className: 'chips segmentos' }, ...[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([id, texto]) => {
+    const b = criar('button', { type: 'button', textContent: texto, onclick: () => { periodo = id; mostrarEstatisticas(); } });
+    b.setAttribute('aria-pressed', periodo === id);
+    return b;
+  }));
+  const lista = criar('ul', { className: 'grafico' }, ...dados.map(d => linhaBarra(d.rotulo, d.n, maior, d.n)).reverse());
+  return bloco('Capturas por período',
+    criar('div', { className: 'numeros-est quatro' }, ...['Hoje', 'Semana', 'Mês', 'Ano'].map((t, i) => numeroGrande(atuais[i], t))),
+    botoes, lista);
+}
+
+function quadroJornada(r) {
+  const s = sequencias(r.comData), hoje = diaDe(Date.now());
+  const itensLista = [];
+  const antiga = 'antes do registro de datas';
+  if (r.pegos) itensLista.push(linhaDado('Primeira captura', r.inicio ? dataDoDia(diaDe(r.inicio)) : antiga));
+  if (r.comData.length) itensLista.push(linhaDado('Última captura', dataDoDia(diaDe(r.comData.at(-1)))));
+  if (r.completa) {
+    itensLista.push(linhaDado('Concluída em', r.fim ? dataDoDia(diaDe(r.fim)) : antiga));
+    if (r.fim && r.inicio) itensLista.push(linhaDado('Da primeira à conclusão', plural(diaDe(r.fim) - diaDe(r.inicio), 'dia', 'dias')));
+  } else if (r.inicio) {
+    itensLista.push(linhaDado('Dias desde a primeira', plural(hoje - diaDe(r.inicio), 'dia', 'dias')));
+  }
+  if (s.dias) {
+    itensLista.push(linhaDado('Dias com captura', s.dias),
+      linhaDado('Média por dia com captura', (r.comData.length / s.dias).toLocaleString('pt-BR', { maximumFractionDigits: 1 })),
+      linhaDado('Recorde em um dia', `${s.recorde[1]} (${dataDoDia(s.recorde[0])})`),
+      linhaDado('Sequência atual', plural(s.atual, 'dia', 'dias')),
+      linhaDado('Maior sequência', plural(s.melhor, 'dia', 'dias')));
+    // Previsão pelo ritmo dos últimos 30 dias
+    const recentes = r.comData.filter(ms => hoje - diaDe(ms) < 30);
+    if (!r.completa && recentes.length) {
+      const janela = Math.min(30, hoje - diaDe(r.comData[0]) + 1);
+      const faltam = Math.ceil((r.total - r.pegos) / (recentes.length / janela));
+      if (janela >= 3 && faltam < 3650) itensLista.push(linhaDado('No ritmo atual, completa em', `~${plural(faltam, 'dia', 'dias')}`));
+    }
+  }
+  return bloco('Jornada', itensLista.length ? criar('ul', { className: 'dados' }, ...itensLista)
+    : criar('p', { textContent: 'Nenhum Pokémon capturado nesta Pokédex ainda.' }));
+}
+
+function quadroGeracoes(r) {
+  return bloco('Por geração', criar('ul', {}, ...GERACOES.flatMap((_, i) => {
+    const nums = r.nums.filter(n => geracaoDe(n) === i + 1);
+    return nums.length ? [linhaBarra(`Gen ${i + 1}`, nums.filter(n => r.capturas.has(n)).length, nums.length)] : [];
+  })));
+}
+
+function quadroTipos(r) {
+  const linhas = NOMES_TIPOS.map((nome, i) => {
+    const nums = r.nums.filter(n => TIPOS[n - 1].includes(i + 1));
+    return { nome, n: nums.filter(n => r.capturas.has(n)).length, total: nums.length };
+  }).filter(t => t.total).sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n);
+  const caixa = criar('details', { className: 'quadro' }, criar('summary', { textContent: 'Por tipo' }),
+    criar('ul', {}, ...linhas.map(t => linhaBarra(t.nome, t.n, t.total))));
+  caixa.open = tiposAbertos;
+  caixa.ontoggle = () => { tiposAbertos = caixa.open; };
+  return caixa;
+}
+let tiposAbertos = false;
+
+// Todas as Pokédex: concluídas e as mais adiantadas
+function quadrosGerais() {
+  const todas = [{ nome: 'National completa', r: resumo('', 'ambos') }];
+  const concluidas = [], andamento = [];
+  for (const [id, d] of DEXES) todas.push({ nome: nomeDex(d), r: resumo(id, 'ambos'), d, id });
+  for (const x of todas) {
+    if (x.r.completa) { concluidas.push(x); continue; }
+    if (x.r.pegos) andamento.push(x);
+    for (const v of VERSOES[x.d?.jogo] || []) {
+      const r = resumo(x.id, v);
+      if (r.completa) concluidas.push({ nome: `${x.nome} (${v})`, r, versao: true });
+    }
+  }
+  const inteiras = concluidas.filter(x => !x.versao).length;
+  andamento.sort((a, b) => b.r.porcento - a.r.porcento || b.r.pegos - a.r.pegos);
+  return [
+    bloco('Pokédex completas',
+      criar('div', { className: 'numeros-est' }, numeroGrande(`${inteiras}/${todas.length}`, 'Pokédex concluídas')),
+      concluidas.length
+        ? criar('ul', { className: 'concluidas' }, ...concluidas.map(x => criar('li', {}, criar('b', { textContent: `🏆 ${x.nome}` }), criar('small', { textContent: textoConclusao(x.r) }))))
+        : criar('p', { textContent: 'Nenhuma ainda. As mais adiantadas aparecem abaixo.' })),
+    ...(andamento.length ? [bloco('Mais perto de completar',
+      criar('ul', {}, ...andamento.slice(0, 5).map(x => linhaBarra(x.nome, x.r.pegos, x.r.total))))] : []),
+  ];
+}
+
+function mostrarEstatisticas() {
+  const dex = DEXES.get(config.dex);
+  escopo ||= { dex: config.dex, versao: dex ? versaoDe(dex.jogo) : 'ambos' };
+  const r = resumo(escopo.dex, escopo.versao);
+  const partes = [seletores()];
+  if (config.shiny) partes.push(criar('p', { className: 'nota', textContent: '✨ Mostrando as listas shiny.' }));
+  partes.push(bloco('Progresso', criar('div', { className: 'numeros-est' },
+    numeroGrande(r.pegos, 'capturados'), numeroGrande(r.total - r.pegos, 'faltando'),
+    numeroGrande(r.pegos && !r.porcento ? '<1%' : `${r.porcento}%`, r.completa ? 'completa 🏆' : `de ${r.total}`))));
+  if (r.semData) partes.push(criar('p', { className: 'nota',
+    textContent: `${plural(r.semData, 'captura foi marcada', 'capturas foram marcadas')} antes de o app guardar datas: ${r.semData === 1 ? 'conta' : 'contam'} no total, mas não nos períodos.` }));
+  partes.push(quadroPeriodos(r), quadroJornada(r), quadroGeracoes(r), quadroTipos(r), ...quadrosGerais());
+  $('estat').replaceChildren(...partes);
+}

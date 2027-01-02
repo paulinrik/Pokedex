@@ -154,4 +154,39 @@ legend{font-size:.85rem;color:var(--suave)}
 #d-locais{text-align:left;font-size:.85rem;padding-left:18px;list-style:disc}
 #d-bulba{display:inline-block;margin-top:12px;color:var(--cor)}
 
+/* Estatísticas */
+#subabas{max-width:560px;margin:0 auto 12px}
+#estat{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:560px;margin:auto}
+.seletores{display:flex;flex-wrap:wrap;gap:8px}
+.seletores select{flex:1 1 140px;min-width:0;max-width:100%}
+.seletores select:first-child{flex-basis:220px}
+.quadro{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;box-shadow:var(--sombra);min-width:0}
+.quadro h3,.quadro summary{font-size:.95rem;font-weight:700;margin-bottom:10px}
+.quadro summary{cursor:pointer;margin:0}
+.quadro details>ul,details.quadro[open] summary{margin-bottom:10px}
+.quadro p,.nota{font-size:.82rem;color:var(--suave)}
+.nota{padding:0 4px}
+.quadro ul{list-style:none;display:grid;gap:8px;font-size:.85rem}
+.quadro li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0}
+.quadro li b{text-align:right;flex:none;max-width:60%}
+.quadro li.com-barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}
+.quadro .com-barra>i{display:block;margin:0;grid-column:1/-1;height:7px;border-radius:99px;background:var(--borda);overflow:hidden}
+.quadro .com-barra>i>i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.quadro .grafico li{grid-template-columns:96px minmax(0,1fr) 32px;align-items:center}
+.quadro .grafico li span{grid-area:1/1;font-size:.75rem;color:var(--suave)}
+.quadro .grafico li>i{grid-area:1/2}
+.quadro .grafico li b{grid-area:1/3;max-width:none}
+.quadro .concluidas li{display:grid;gap:0}
+.quadro .concluidas b{text-align:left;max-width:none}
+.quadro .concluidas small{color:var(--suave)}
+.numeros-est{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center}
+.numeros-est div{display:grid;padding:8px 4px;border-radius:12px;background:var(--fundo)}
+.numeros-est strong{font-size:1.5rem;font-weight:800;line-height:1.2}
+.numeros-est small{font-size:.72rem;color:var(--suave)}
+.numeros-est+.segmentos{margin:10px 0}
+.segmentos+.grafico{margin-top:4px}
+#estat .segmentos button{flex:1}
+
+.quadro .numeros-est+.concluidas,.quadro .numeros-est+p{margin-top:10px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header>
@@ -28,6 +28,8 @@
   <div id="filtros"><div id="geracoes" class="geracoes" aria-label="Filtrar por geração"></div></div>
 </div>
 <main>
+  <div id="subabas" class="chips segmentos" hidden><button type="button" data-sub="ajustes">Ajustes</button><button type="button" data-sub="estat">Estatísticas</button></div>
+  <section id="estat" hidden></section>
   <section id="config" hidden>
     <h2>Jogo</h2>
     <details id="seletor">
@@ -88,11 +90,12 @@
   <a id="d-bulba" target="_blank" rel="noopener">Ver na Bulbapedia ↗</a>
 </dialog>
 <div id="festa" role="status" hidden></div>
-<script src="pokemon.js?v=15"></script>
-<script src="evolucoes.js?v=15"></script>
-<script src="exclusivos.js?v=15"></script>
-<script src="tipos.js?v=15"></script>
-<script src="data.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="pokemon.js?v=16"></script>
+<script src="evolucoes.js?v=16"></script>
+<script src="exclusivos.js?v=16"></script>
+<script src="tipos.js?v=16"></script>
+<script src="data.js?v=16"></script>
+<script src="estatisticas.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

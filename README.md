@@ -8,7 +8,7 @@ Marque os Pokémon que você já capturou, entre os 1025 da Pokédex Nacional.
 
 ### Android (7.0 ou mais novo)
 
-Versão atual do APK: **2.2** (marcar um Pokémon não faz mais a tela voltar ao topo).
+Versão atual do APK: **2.3** (aba de estatísticas em Ajustes).
 
 1. No celular, baixe o [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Toque no arquivo baixado.
@@ -42,6 +42,18 @@ Abra o endereço acima e use a opção do navegador:
 - **✨ Shiny:** troca para os sprites brilhantes, com uma lista separada.
 - **Detalhes:** toque no **i** (ou segure no cartão) para ver imagem grande, tipos, evoluções e onde capturar no jogo escolhido.
 
+### Estatísticas
+
+Em **Ajustes → Estatísticas**, escolha a Pokédex (e a versão) para ver:
+
+- capturados, faltando e porcentagem;
+- capturas por dia, semana, mês e ano;
+- primeira e última captura, dias até completar, média, recorde, sequências e previsão pelo ritmo dos últimos 30 dias;
+- progresso por geração e por tipo;
+- Pokédex completas e as mais perto de completar.
+
+As datas passaram a ser guardadas na versão 2.3. O que foi marcado antes conta no total, mas não nos períodos. As listas são por jogo: o que você marca em uma versão também conta na outra, se existir nela.
+
 ### Listas por jogo
 
 Escolha o jogo em **Ajustes → Pokédex**. Cada jogo tem sua própria lista:
@@ -67,7 +79,7 @@ As versões de um jogo compartilham a mesma lista: o que você marca em uma apar
 
 As listas ficam salvas só no aparelho. O app Android e o navegador são **separados**.
 
-Vá em **Ajustes → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**. O código leva todas as listas.
+Vá em **Ajustes → Transferir para outro aparelho**, toque em **Copiar meu código**, cole no outro e escolha **Juntar** ou **Substituir**. O código leva todas as listas e as datas das capturas.
 
 Desinstalar o app ou limpar os dados apaga as listas, então guarde um código como backup. Os locais de captura vêm do PokeAPI e podem estar incompletos; Brilliant Diamond/Shining Pearl, Legends e Scarlet/Violet ainda não têm esses dados.
 

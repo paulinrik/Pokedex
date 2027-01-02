@@ -54,12 +54,17 @@ function ler([chaveGeral, chaveJogos]) {
   return listas;
 }
 const colecoes = { normal: ler(CHAVES.normal), shiny: ler(CHAVES.shiny) };
+// Data de cada captura, para as estatísticas: datas[tipo][slot][número] = ms
+const CHAVE_DATAS = 'pokedex-datas';
+const datas = { normal: {}, shiny: {} };
+try { Object.assign(datas, JSON.parse(localStorage.getItem(CHAVE_DATAS))); } catch {}
 function salvar(tipo) {
   const [chaveGeral, chaveJogos] = CHAVES[tipo];
   const jogos = [...colecoes[tipo]].filter(([slot]) => slot !== 'geral').map(([slot, set]) => [slot, [...set]]);
   try {
     localStorage.setItem(chaveGeral, JSON.stringify([...(colecoes[tipo].get('geral') || [])]));
     localStorage.setItem(chaveJogos, JSON.stringify(Object.fromEntries(jogos)));
+    localStorage.setItem(CHAVE_DATAS, JSON.stringify(datas));
     return true;
   } catch { return false; }
 }
@@ -87,21 +92,30 @@ function calcularCapturados() {
   const listas = colecoes[tipoColecao()];
   capturados = new Set(slotsDaTela().flatMap(s => [...(listas.get(s) || [])]));
 }
+// Marca ou desmarca. Devolve uma função que desfaz (com a data original), ou false se cancelado.
 function alternar(num) {
-  const listas = colecoes[tipoColecao()], slot = slotAtual();
+  const tipo = tipoColecao(), listas = colecoes[tipo], slot = slotAtual();
+  let desfazer;
   if (capturados.has(num)) {
     const donas = slotsDaTela().filter(s => listas.get(s)?.has(num));
     // Na National completa, desmarcar apaga também dos jogos: confirma antes
     const jogos = [...new Set(donas.filter(s => s !== 'geral').map(s => s.split('|')[0]))];
     if (!jogoAtual() && jogos.length && !confirm(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`)) return false;
-    donas.forEach(s => listas.get(s).delete(num));
+    const antes = donas.map(s => [s, datas[tipo][s]?.[num]]);
+    donas.forEach(s => { listas.get(s).delete(num); delete datas[tipo][s]?.[num]; });
+    desfazer = () => antes.forEach(([s, quando]) => {
+      listas.get(s).add(num);
+      if (quando) (datas[tipo][s] ||= {})[num] = quando;
+    });
   } else {
     if (!listas.has(slot)) listas.set(slot, new Set());
     listas.get(slot).add(num);
+    (datas[tipo][slot] ||= {})[num] = Date.now();
+    desfazer = () => { listas.get(slot).delete(num); delete datas[tipo][slot]?.[num]; };
   }
-  if (!salvar(tipoColecao())) alert('Não foi possível salvar neste navegador.');
+  if (!salvar(tipo)) alert('Não foi possível salvar neste navegador.');
   calcularCapturados();
-  return true;
+  return () => { desfazer(); salvar(tipo); calcularCapturados(); };
 }
 
 // Tipos (ids do PokeAPI)
@@ -142,22 +156,29 @@ const itens = NOMES.map((nome, i) => {
 
 // Aviso com "Desfazer", para toques sem querer
 let fimDesfazer;
-function oferecerDesfazer(num, pego) {
+function oferecerDesfazer(num, pego, desfazer) {
   const caixa = $('desfazer');
   caixa.querySelector('span').textContent = `${NOMES[num - 1]} ${pego ? 'capturado' : 'desmarcado'}`;
-  caixa.querySelector('button').onclick = () => { caixa.hidden = true; marcar(num, false); };
+  caixa.querySelector('button').onclick = () => {
+    caixa.hidden = true;
+    desfazer();
+    const p = itens[num - 1];
+    p.botao.setAttribute('aria-pressed', capturados.has(num));
+    reagir(p.botao, capturados.has(num));
+  };
   caixa.hidden = false;
   clearTimeout(fimDesfazer);
   fimDesfazer = setTimeout(() => { caixa.hidden = true; }, 4000);
 }
 
-function marcar(num, comAviso = true) {
+function marcar(num) {
   const p = itens[num - 1];
-  if (!alternar(num)) return;
+  const desfazer = alternar(num);
+  if (!desfazer) return;
   const pego = capturados.has(num);
   p.botao.setAttribute('aria-pressed', pego);
   reagir(p.botao, pego);
-  if (comAviso) oferecerDesfazer(num, pego);
+  oferecerDesfazer(num, pego, desfazer);
   if (pego) comemorar(p);
 }
 
@@ -253,7 +274,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=15')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=16')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -290,6 +311,7 @@ document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
   scrollTo(0, 0);
   atualizar();
 });
+for (const b of $('subabas').children) b.onclick = () => { subaba = b.dataset.sub; escopo = null; scrollTo(0, 0); atualizar(); };
 $('busca').oninput = () => { scrollTo(0, 0); atualizar(); };
 
 // Números da Pokédex escolhida (número nacional -> número na dex)
@@ -354,13 +376,18 @@ const permitido = p => naVersao(p.num) && (config.semCaptura || !SEM_CAPTURA.has
 function atualizar() {
   const termo = normalizar($('busca').value);
   const emConfig = aba === 'config';
-  $('config').hidden = !emConfig;
+  const emEstat = emConfig && subaba === 'estat';
+  $('config').hidden = !emConfig || emEstat;
+  $('estat').hidden = !emEstat;
+  $('subabas').hidden = !emConfig;
+  for (const b of $('subabas').children) b.setAttribute('aria-pressed', b.dataset.sub === subaba);
   document.body.classList.toggle('ajustes', emConfig);
   $('lista').classList.toggle('com-evolucao', config.evolucao);
   $('lista').hidden = $('busca').hidden = $('geracoes').hidden = $('filtros').hidden = emConfig;
   $('versoes').hidden = !VERSOES[jogoAtual()];
   $('shiny').setAttribute('aria-pressed', config.shiny);
   calcularCapturados();
+  if (emEstat) mostrarEstatisticas();
   for (const p of itens) p.botao.setAttribute('aria-pressed', capturados.has(p.num));
 
   // Linha evolutiva: mostra a família inteira, mesmo fora da geração ou da dex escolhida
@@ -546,6 +573,12 @@ function gerarCodigo() {
   const dados = {};
   for (const [tipo, listas] of Object.entries(colecoes))
     dados[tipo] = Object.fromEntries([...listas].filter(([, s]) => s.size).map(([slot, s]) => [slot, compactar(s)]));
+  // Datas compactas: "número:segundos em base 36"
+  dados.datas = {};
+  for (const [tipo, listas] of Object.entries(colecoes))
+    dados.datas[tipo] = Object.fromEntries([...listas].map(([slot, set]) =>
+      [slot, [...set].flatMap(n => datas[tipo][slot]?.[n] ? [`${n}:${Math.round(datas[tipo][slot][n] / 1000).toString(36)}`] : []).join()])
+      .filter(([, texto]) => texto));
   return 'PKDX2:' + btoa(JSON.stringify(dados));
 }
 // Devolve { normal: Map, shiny?: Map }. PKDX1 é o formato antigo (só a lista geral).
@@ -555,7 +588,10 @@ function lerCodigo(texto) {
   if (!limpo.startsWith('PKDX2:')) throw new Error('codigo');
   const dados = JSON.parse(atob(limpo.slice(6)));
   const mapa = obj => new Map(Object.entries(obj).map(([slot, b64]) => [slot, descompactar(b64)]));
-  return { normal: mapa(dados.normal), shiny: mapa(dados.shiny) };
+  const lerDatas = obj => Object.fromEntries(Object.entries(obj || {}).map(([slot, texto]) =>
+    [slot, Object.fromEntries(texto.split(',').map(par => par.split(':')).map(([n, s]) => [n, parseInt(s, 36) * 1000]))]));
+  return { normal: mapa(dados.normal), shiny: mapa(dados.shiny),
+    datas: { normal: lerDatas(dados.datas?.normal), shiny: lerDatas(dados.datas?.shiny) } };
 }
 const avisar = texto => { $('aviso').textContent = texto; };
 const totalDe = listas => new Set([...listas.values()].flatMap(s => [...s])).size;
@@ -565,10 +601,20 @@ function importar(substituir) {
   try { lidos = lerCodigo($('codigo').value); }
   catch { return avisar('Código inválido. Copie o código inteiro, começando por PKDX.'); }
   if (substituir && !confirm(`Trocar suas listas (${totalDe(colecoes.normal)} capturados) pelas do código (${totalDe(lidos.normal)})?`)) return;
-  for (const [tipo, novas] of Object.entries(lidos)) {
+  for (const tipo of ['normal', 'shiny']) {
+    const novas = lidos[tipo];
+    if (!novas) continue;
     const listas = colecoes[tipo];
-    if (substituir) listas.clear();
-    for (const [slot, set] of novas) listas.set(slot, new Set([...(listas.get(slot) || []), ...set]));
+    if (substituir) { listas.clear(); datas[tipo] = {}; }
+    for (const [slot, set] of novas) {
+      const tinha = listas.get(slot) || new Set();
+      for (const n of set) {
+        const nova = lidos.datas?.[tipo][slot]?.[n], atual = datas[tipo][slot]?.[n];
+        // Fica a data mais antiga; quem já estava sem data continua sem
+        if (nova && (!tinha.has(n) || atual > nova)) (datas[tipo][slot] ||= {})[n] = nova;
+      }
+      listas.set(slot, new Set([...tinha, ...set]));
+    }
     if (!salvar(tipo)) return avisar('Não foi possível salvar neste navegador.');
   }
   atualizar();
