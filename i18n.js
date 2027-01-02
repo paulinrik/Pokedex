@@ -22,7 +22,7 @@ const PT_EN = {
   'Copiar meu código': 'Copy my code', 'Juntar com a minha lista': 'Merge with my list',
   'Substituir a minha lista': 'Replace my list', 'Salvar em arquivo': 'Save to file',
   'Abrir arquivo': 'Open file', 'Código de backup': 'Backup code',
-  'Sobre': 'About', 'Grátis, sem cadastro e sem anúncios. Suas listas ficam só neste aparelho.': 'Free, no account or ads. Your lists stay on this device.',
+  'Sobre': 'About', 'Progresso': 'Progress', 'Jornada': 'Journey', 'Grátis, sem cadastro e sem anúncios. Suas listas ficam só neste aparelho.': 'Free, no account or ads. Your lists stay on this device.',
   'Avisar um erro ou dar uma ideia ↗': 'Report a bug or suggest an idea ↗',
   'Código e instruções ↗': 'Source code and instructions ↗',
   'Projeto de fã, sem ligação com a Nintendo, a Game Freak ou a The Pokémon Company.': 'Fan project, not affiliated with Nintendo, Game Freak, or The Pokémon Company.',
