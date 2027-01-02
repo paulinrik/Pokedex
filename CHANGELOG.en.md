@@ -1,9 +1,7 @@
-# Release notes
+## In progress — language, license, and encounter data
 
-## In progress — language and license
-
-- Web app interface in Portuguese and English, with the choice saved on this device.
-- English project guide and an MIT license for the original code, excluding Pokémon marks and materials.
+- Details identify PokeAPI locations as partial and explain that encounter methods are not represented.
+- README documents known game/generation gaps and points to community references.
 - The published Android APK does not include these changes yet; it must be rebuilt and published separately.
 
 ## Jan 2, 2027 — APK 2.6
