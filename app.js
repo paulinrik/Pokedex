@@ -148,7 +148,7 @@ const itens = NOMES.map((nome, i) => {
   if (COMO_EVOLUIU.has(num)) {
     const [de, como] = COMO_EVOLUIU.get(num);
     const linha = document.createElement('em');
-    linha.textContent = `De ${NOMES[de - 1]}: ${como}`;
+    linha.textContent = tr('De', 'From') + ' ' + NOMES[de - 1] + ': ' + como;
     botao.append(linha);
   }
   botao.onclick = () => marcar(num);
@@ -537,7 +537,11 @@ function botaoDex(id, titulo, detalhe, escolher) {
 }
 function tituloDex(id) {
   const dex = DEXES.get(id);
-  return dex ? `${dex.jogo} · ${dex.nome.startsWith('Regional') ? `Regional · ${dex.nome.replace('Regional: ', '')}` : 'National'}` : 'National completa';
+  if (!dex) return tr('National completa', 'Full National Dex');
+  const nome = dex.nome.startsWith('Regional')
+    ? tr('Regional', 'Regional') + ' · ' + dex.nome.replace('Regional: ', '')
+    : tr('National', 'National');
+  return dex.jogo + ' · ' + nome;
 }
 // Marca nos cartões a Pokédex e a versão escolhidas
 function pintarCartoes(destino, dexId, versao, escolher) {
@@ -708,7 +712,7 @@ addEventListener('idioma-alterado', () => {
     const linha = p.botao.querySelector('em');
     if (COMO_EVOLUIU.has(p.num)) {
       const [de, como] = COMO_EVOLUIU.get(p.num);
-      if (linha) linha.textContent = 'De ' + NOMES[de - 1] + ': ' + como;
+      if (linha) linha.textContent = tr('De', 'From') + ' ' + NOMES[de - 1] + ': ' + como;
     }
   }
   $('jogos').replaceChildren();
