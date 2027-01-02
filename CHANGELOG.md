@@ -1,5 +1,9 @@
 # Notas de atualização
 
+## 02/01/2027 — APK 2.4
+
+- Nas Estatísticas, a Pokédex e a versão são escolhidas nos cartões coloridos de cada jogo, como nos Ajustes.
+
 ## 01/01/2027 — APK 2.3
 
 - Nova aba **Estatísticas** em Ajustes, por Pokédex e versão: capturas por dia, semana, mês e ano, dias até completar, sequências, recordes, previsão, gerações, tipos e Pokédex completas.

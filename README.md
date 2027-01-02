@@ -8,7 +8,7 @@ Marque os Pokémon que você já capturou, entre os 1025 da Pokédex Nacional.
 
 ### Android (7.0 ou mais novo)
 
-Versão atual do APK: **2.3** (aba de estatísticas em Ajustes).
+Versão atual do APK: **2.4** (a Pokédex das Estatísticas é escolhida nos mesmos cartões coloridos dos Ajustes).
 
 1. No celular, baixe o [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Toque no arquivo baixado.

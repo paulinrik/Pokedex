@@ -274,7 +274,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=16')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=17')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -327,7 +327,7 @@ function aplicarDex() {
 }
 
 // Botões de versão: cada uma e "Ambos"/"Todos"
-function botoesVersao(jogo) {
+function botoesVersao(jogo, atual = versaoDe(jogo), escolher = usarVersao) {
   if (!VERSOES[jogo]) return [];
   return [...VERSOES[jogo], 'ambos'].map(v => {
     const b = document.createElement('button');
@@ -335,16 +335,17 @@ function botoesVersao(jogo) {
     b.textContent = v === 'ambos' ? rotuloJuntos(jogo) : v;
     b.dataset.jogo = jogo;
     b.dataset.versao = v;
-    b.setAttribute('aria-pressed', versaoDe(jogo) === v);
-    b.onclick = () => {
-      config.versao[jogo] = v;
-      if (jogoAtual() !== jogo) config.dex = JOGOS.find(j => j.jogo === jogo).dexes[0].id;
-      aplicarDex();
-      marcarDex();
-      salvarConfig();
-    };
+    b.setAttribute('aria-pressed', atual === v);
+    b.onclick = () => escolher(jogo, v);
     return b;
   });
+}
+function usarVersao(jogo, v) {
+  config.versao[jogo] = v;
+  if (jogoAtual() !== jogo) config.dex = JOGOS.find(j => j.jogo === jogo).dexes[0].id;
+  aplicarDex();
+  marcarDex();
+  salvarConfig();
 }
 
 let ordemNaTela = '';
@@ -496,27 +497,36 @@ function escolherDex(id) {
   $('seletor').open = false;
   salvarConfig();
 }
-function botaoDex(id, titulo, detalhe) {
+function botaoDex(id, titulo, detalhe, escolher) {
   const b = document.createElement('button');
   b.type = 'button';
   b.append(Object.assign(document.createElement('strong'), { textContent: titulo }),
     Object.assign(document.createElement('small'), { textContent: detalhe }));
   b.dataset.dex = id;
-  b.onclick = () => escolherDex(id);
+  b.onclick = () => escolher(id);
   return b;
 }
+function tituloDex(id) {
+  const dex = DEXES.get(id);
+  return dex ? `${dex.jogo} · ${dex.nome.startsWith('Regional') ? `Regional · ${dex.nome.replace('Regional: ', '')}` : 'National'}` : 'National completa';
+}
+// Marca nos cartões a Pokédex e a versão escolhidas
+function pintarCartoes(destino, dexId, versao, escolher) {
+  for (const c of destino.querySelectorAll('.chips')) c.replaceChildren(...botoesVersao(c.dataset.jogo, versao(c.dataset.jogo), escolher));
+  for (const b of destino.querySelectorAll('button[data-dex]')) b.setAttribute('aria-pressed', b.dataset.dex === dexId);
+}
 function marcarDex() {
-  const dex = DEXES.get(config.dex);
-  $('dex-atual').textContent = dex ? `${dex.jogo} · ${dex.nome.startsWith('Regional') ? `Regional · ${dex.nome.replace('Regional: ', '')}` : 'National'}` : 'National completa';
-  for (const c of $('jogos').querySelectorAll('.chips')) c.replaceChildren(...botoesVersao(c.dataset.jogo));
-  for (const b of $('jogos').querySelectorAll('button[data-dex]')) b.setAttribute('aria-pressed', b.dataset.dex === config.dex);
+  $('dex-atual').textContent = tituloDex(config.dex);
+  pintarCartoes($('jogos'), config.dex, versaoDe, usarVersao);
 }
 
-$('jogos').append(botaoDex('', 'National completa', 'Todos os 1025'));
+// Cartões coloridos de cada jogo, por geração
+function montarCartoes(destino, escolher) {
+destino.append(botaoDex('', 'National completa', 'Todos os 1025', escolher));
 for (let gen = 1; gen <= 9; gen++) {
   const titulo = document.createElement('h2');
   titulo.textContent = `Geração ${gen}`;
-  $('jogos').append(titulo);
+  destino.append(titulo);
   for (const j of JOGOS) {
     // Jogo sem tema definido vai para a última geração, com cor neutra
     const [g, cores, mascotes] = TEMAS[j.jogo] || [9, ['#666', '#999'], []];
@@ -532,11 +542,13 @@ for (let gen = 1; gen <= 9; gen++) {
     card.querySelector('.chips').dataset.jogo = j.jogo;
     card.querySelector('p').textContent = j.dexes.length > 1 ? `Escolha uma das ${j.dexes.length} opções:` : 'Só tem Pokédex regional:';
     card.querySelector('.opcoes').append(...j.dexes.map(d => d.nome.startsWith('Regional')
-      ? botaoDex(d.id, 'Regional', `${d.nome.replace('Regional: ', '')} · ${d.lista.length}`)
-      : botaoDex(d.id, 'National', `Todos até #${d.lista.length}`)));
-    $('jogos').append(card);
+      ? botaoDex(d.id, 'Regional', `${d.nome.replace('Regional: ', '')} · ${d.lista.length}`, escolher)
+      : botaoDex(d.id, 'National', `Todos até #${d.lista.length}`, escolher)));
+    destino.append(card);
   }
 }
+}
+montarCartoes($('jogos'), escolherDex);
 if (!DEXES.has(config.dex)) config.dex = '';
 marcarDex();
 for (const id of ['esconder', 'linha', 'barras', 'evolucao', 'animar', 'vibrar', 'semCaptura', 'miticos']) {

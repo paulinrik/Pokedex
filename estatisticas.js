@@ -99,24 +99,30 @@ const linhaBarra = (nome, n, total, valor = `${n}/${total}`) => {
   return criar('li', { className: 'com-barra' }, criar('span', { textContent: nome }), criar('b', { textContent: valor }), barra);
 };
 
+// Mesmo seletor com cartões dos Ajustes, mas só muda o que as estatísticas mostram
+let seletorEstat;
+function verNasEstatisticas(dex, versao) {
+  escopo = { dex, versao };
+  seletorEstat.open = false;
+  mostrarEstatisticas();
+  scrollTo(0, 0);
+}
+const verDex = id => verNasEstatisticas(id, 'ambos');
+const verVersao = (jogo, v) => verNasEstatisticas(
+  DEXES.get(escopo.dex)?.jogo === jogo ? escopo.dex : JOGOS.find(j => j.jogo === jogo).dexes[0].id, v);
+
 function seletores() {
+  if (!seletorEstat) {
+    const grade = criar('div', { className: 'jogos' });
+    montarCartoes(grade, verDex);
+    seletorEstat = criar('details', { className: 'seletor' },
+      criar('summary', {}, 'Pokédex: ', criar('strong'), criar('span', { textContent: 'Trocar' })), grade);
+  }
+  seletorEstat.querySelector('strong').textContent = tituloDex(escopo.dex);
   const jogo = DEXES.get(escopo.dex)?.jogo;
-  const dex = criar('select', { ariaLabel: 'Pokédex' }, new Option('National completa (tudo somado)', ''));
-  for (const j of JOGOS) {
-    const grupo = criar('optgroup', { label: j.jogo });
-    grupo.append(...j.dexes.map(d => new Option(nomeDex({ ...d, jogo: j.jogo }), d.id)));
-    dex.append(grupo);
-  }
-  dex.value = escopo.dex;
-  dex.onchange = () => { escopo = { dex: dex.value, versao: 'ambos' }; mostrarEstatisticas(); };
-  const caixa = criar('div', { className: 'seletores' }, dex);
-  if (VERSOES[jogo]) {
-    const versao = criar('select', { ariaLabel: 'Versão' },
-      ...VERSOES[jogo].map(v => new Option(v, v)), new Option(rotuloJuntos(jogo), 'ambos'));
-    versao.value = escopo.versao;
-    versao.onchange = () => { escopo.versao = versao.value; mostrarEstatisticas(); };
-    caixa.append(versao);
-  }
+  pintarCartoes(seletorEstat, escopo.dex, j => j === jogo ? escopo.versao : '', verVersao);
+  const caixa = criar('div', { className: 'seletores' }, seletorEstat);
+  if (VERSOES[jogo]) caixa.append(criar('div', { className: 'chips segmentos' }, ...botoesVersao(jogo, escopo.versao, verVersao)));
   return caixa;
 }
 
@@ -222,5 +228,8 @@ function mostrarEstatisticas() {
   if (r.semData) partes.push(criar('p', { className: 'nota',
     textContent: `${plural(r.semData, 'captura foi marcada', 'capturas foram marcadas')} antes de o app guardar datas: ${r.semData === 1 ? 'conta' : 'contam'} no total, mas não nos períodos.` }));
   partes.push(quadroPeriodos(r), quadroJornada(r), quadroGeracoes(r), quadroTipos(r), ...quadrosGerais());
+  // Guarda a posição: trocar o conteúdo não pode jogar a tela para o topo
+  const y = scrollY;
   $('estat').replaceChildren(...partes);
+  scrollTo(0, y);
 }
