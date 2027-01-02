@@ -1,3 +1,5 @@
+const VERSAO = '2.6'; // a mesma do AndroidManifest.xml (os testes conferem)
+
 // Primeiro e último número de cada geração
 const GERACOES = [[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722,809],[810,905],[906,1025]];
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
@@ -9,6 +11,8 @@ const MITICOS = new Set([151, 251, 385, 386, 489, 490, 491, 492, 493, 494, 647, 
 const SEM_CAPTURA = new Set([494, 893]);
 
 const $ = id => document.getElementById(id);
+// Efeitos em movimento: respeitam o ajuste do app e o "reduzir movimento" do aparelho
+const comMovimento = () => config.animar && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9♀♂]/g, '');
 
 let capturados = new Set(); // o que aparece como capturado na tela atual
@@ -202,8 +206,8 @@ function comemorar(p) {
   $('festa').hidden = false;
   clearTimeout(fimAviso);
   fimAviso = setTimeout(() => { $('festa').hidden = true; }, 3000);
-  if (!config.animar) return;
   if (config.vibrar) navigator.vibrate?.([60, 40, 60, 40, 120]);
+  if (!comMovimento()) return;
   for (let i = 0; i < 60; i++) {
     const c = document.createElement('div');
     c.className = 'confete';
@@ -271,7 +275,7 @@ window.voltar = () => {
 };
 
 addEventListener('scroll', () => { $('topo').hidden = scrollY < 900; }, { passive: true });
-$('topo').onclick = () => scrollTo({ top: 0, behavior: config.animar ? 'smooth' : 'auto' });
+$('topo').onclick = () => scrollTo({ top: 0, behavior: comMovimento() ? 'smooth' : 'auto' });
 
 function atualizarBotaoDetalhe() {
   const pego = capturados.has(aberto);
@@ -284,7 +288,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=18')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=19')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -304,7 +308,9 @@ $('shiny').onclick = () => { config.shiny = !config.shiny; salvarConfig(); };
 
 ['Todas', ...GERACOES.map((_, i) => `Gen ${i + 1}`)].forEach((rotulo, i) => {
   const b = document.createElement('button');
+  b.type = 'button';
   b.textContent = rotulo;
+  b.setAttribute('aria-label', i ? `Geração ${i}` : 'Todas as gerações');
   b.setAttribute('aria-pressed', i === 0);
   b.onclick = () => {
     geracao = i;
@@ -323,7 +329,18 @@ document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
   atualizar();
 });
 for (const b of $('subabas').children) b.onclick = () => { subaba = b.dataset.sub; escopo = null; scrollTo(0, 0); atualizar(); };
-$('busca').oninput = () => { scrollTo(0, 0); atualizar(); };
+// Ao buscar, só volta até o começo da lista se você já tinha rolado além dele
+$('busca').oninput = () => {
+  const inicio = document.querySelector('header').offsetHeight;
+  atualizar();
+  if (scrollY > inicio) scrollTo(0, inicio);
+};
+// Atalho no topo para escolher o jogo
+$('nome-dex').onclick = () => {
+  subaba = 'ajustes';
+  document.querySelector('[data-aba="config"]').click();
+  $('seletor').open = true;
+};
 
 // Números da Pokédex escolhida (número nacional -> número na dex)
 let numeros;
@@ -332,8 +349,7 @@ function aplicarDex() {
   const dex = DEXES.get(config.dex);
   numeros = new Map(dex ? dex.lista : itens.map(p => [p.num, p.num]));
   ordenados = [...numeros.keys()].map(n => itens[n - 1]);
-  $('nome-dex').textContent = dex ? `${dex.jogo} · ${dex.nome}` : '';
-  $('nome-dex').hidden = !dex;
+  $('dex-topo').textContent = dex ? `${dex.jogo} · ${dex.nome}` : 'National completa';
   $('versoes').replaceChildren(...botoesVersao(dex?.jogo));
 }
 
@@ -363,7 +379,7 @@ let ordemNaTela = '';
 // Retorno ao marcar/desmarcar: animação e vibração
 function reagir(botao, pego) {
   if (config.vibrar) navigator.vibrate?.(pego ? 40 : [20, 60, 20]);
-  if (!config.animar) return atualizar();
+  if (!comMovimento()) return atualizar();
 
   const familiaNaBusca = config.linha && normalizar($('busca').value) !== '';
   const vaiSumir = aba === 'capturados' ? !pego : aba === 'faltando' ? pego : pego && config.esconder && !familiaNaBusca;
@@ -454,7 +470,7 @@ function atualizar() {
   $('progresso').style.width = `${total ? pegos / total * 100 : 0}%`;
 
   $('por-geracao').hidden = !config.barras || emConfig;
-  $('por-geracao').replaceChildren(...config.gens.toSorted((a, b) => a - b).flatMap(g => {
+  $('por-geracao').replaceChildren(...[...config.gens].sort((a, b) => a - b).flatMap(g => {
     const [p, t] = conta(naDex.filter(x => x.gen === g));
     if (!t) return [];
     const bloco = document.createElement('button');
@@ -674,6 +690,7 @@ $('arquivo').onchange = async () => {
 // O app Android (WebView) não baixa nem abre arquivos: lá só o código
 if (noApp) $('por-arquivo').hidden = true;
 
+$('versao-app').textContent = VERSAO;
 if (!navigator.vibrate) $('vibrar').closest('label').hidden = true;
 aplicarDex();
 atualizar();

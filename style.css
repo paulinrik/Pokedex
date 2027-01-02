@@ -23,7 +23,9 @@ h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
 #percentual{font-size:2rem;font-weight:800;line-height:1}
 .barra{height:12px;background:#0000004d;border-radius:99px;overflow:hidden;margin-top:10px}
 #progresso{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd84d,#7dffa8);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-#nome-dex{font-size:.78rem;opacity:.85;margin-top:8px}
+#nome-dex{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:10px;padding:7px 10px;font-size:.78rem;text-align:left;color:#fff;background:#ffffff1f;border:1px solid #ffffff40;border-radius:10px}
+#nome-dex span{min-width:0}
+#nome-dex b{flex:none}
 
 /* Busca e filtros: ficam no topo ao rolar */
 .ferramentas{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:color-mix(in srgb,var(--fundo) 92%,transparent);backdrop-filter:blur(10px);max-width:1100px;margin:auto}
@@ -130,6 +132,10 @@ legend{font-size:.85rem;color:var(--suave)}
 #por-arquivo{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.85rem}
 #por-arquivo input{max-width:100%;min-width:0}
 #aviso{font-size:.85rem;color:var(--suave)}
+
+.sobre{display:grid;gap:6px;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;font-size:.85rem;box-shadow:var(--sombra)}
+.sobre a{color:var(--cor);font-weight:600}
+.sobre small{color:var(--suave)}
 
 /* Ficha do Pokémon */
 #detalhe{margin:auto;width:min(440px,100%);max-width:100%;max-height:92vh;padding:0 16px 24px;border:0;border-radius:22px;color:var(--texto);text-align:center;background:linear-gradient(color-mix(in srgb,var(--tipo,#888) 45%,var(--card)),var(--card) 280px)}

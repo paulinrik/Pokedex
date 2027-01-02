@@ -1,5 +1,16 @@
 # Notas de atualização
 
+## 02/01/2027 — APK 2.6
+
+- Atalho **Trocar jogo** no topo da tela.
+- A busca não joga mais a tela para o topo a cada letra.
+- O "reduzir movimento" do aparelho também desliga o confete e as animações dos cartões.
+- Melhor leitura por leitores de tela nos filtros e abas.
+- Nova seção **Sobre** nos Ajustes, com link para avisar erros.
+- No Android, links externos abrem no navegador.
+- Funciona em navegadores um pouco mais antigos no progresso por geração.
+- Testes automáticos, capturas de tela no README e prévia ao compartilhar o link.
+
 ## 02/01/2027 — APK 2.5
 
 - Ficha: as setas continuam funcionando depois de marcar na aba Faltando ou Capturados.

@@ -1,14 +1,25 @@
 # Pokédex Checklist
 
-Marque os Pokémon que você já capturou, entre os 1025 da Pokédex Nacional.
+[![Testes](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml/badge.svg)](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml)
 
-**Abrir no navegador:** https://paulinrik.github.io/Pokedex/
+Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios.
+
+### [▶ Abrir o app no navegador](https://paulinrik.github.io/Pokedex/) · [Baixar para Android](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk)
+
+| Lista do jogo | Ficha | Escolha do jogo | Estatísticas |
+|---|---|---|---|
+| ![Lista de Pokémon](docs/tela-lista.png) | ![Ficha do Pokémon](docs/tela-ficha.png) | ![Cartões dos jogos](docs/tela-jogos.png) | ![Estatísticas](docs/tela-estatisticas.png) |
+
+- Pokédex regional ou National de cada jogo, de Red/Blue a Legends: Z-A.
+- Só os Pokémon que dá para obter na sua versão, sem troca, ou as versões juntas para living dex.
+- Onde capturar (nos jogos com dados), como evolui e lista shiny separada.
+- Estatísticas, backup entre aparelhos e uso sem internet no Android.
 
 ## Baixar e instalar
 
 ### Android (7.0 ou mais novo)
 
-Versão atual do APK: **2.5** (correções na ficha, nas estatísticas, no tema claro/escuro e no uso sem internet).
+Versão atual do APK: **2.6** (atalho para trocar de jogo, busca sem saltos e links que abrem no navegador).
 
 1. No celular, baixe o [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Toque no arquivo baixado.
@@ -56,7 +67,7 @@ As datas passaram a ser guardadas na versão 2.3. O que foi marcado antes conta 
 
 ### Listas por jogo
 
-Escolha o jogo em **Ajustes → Pokédex**. Cada jogo tem sua própria lista:
+Escolha o jogo em **Trocar jogo**, no topo da tela (ou em **Ajustes → Pokédex**). Cada jogo tem sua própria lista:
 
 - **Uma versão** (ex.: Omega Ruby): mostra só os Pokémon que dá para obter nela, sem troca.
 - **Ambos / Todos:** mostra todos os Pokémon do jogo. Útil para living dex.
@@ -83,11 +94,38 @@ Vá em **Ajustes → Transferir para outro aparelho**, toque em **Copiar meu có
 
 Desinstalar o app ou limpar os dados apaga as listas, então guarde um código como backup. Os locais de captura vêm do PokeAPI e podem estar incompletos; Brilliant Diamond/Shining Pearl, Legends e Scarlet/Violet ainda não têm esses dados.
 
+## Compatibilidade
+
+- **Navegador:** Chrome ou Edge 111+, Safari 16.2+ ou Firefox 113+.
+- **App Android:** Android 7.0+, com o **Android System WebView** atualizado (Play Store).
+
+## Encontrou um erro?
+
+Os dados de exclusivos e locais podem ter falhas. [Abra um aviso](https://github.com/paulinrik/Pokedex/issues) dizendo o jogo, a versão e o Pokémon.
+
 ## Novidades
 
 Veja as [notas de atualização](CHANGELOG.md).
 
 ## Para desenvolver
+
+HTML, CSS e JavaScript puros, sem etapa de compilação. Para rodar no computador: `python3 -m http.server` na pasta do projeto.
+
+Testes (rodam também no GitHub a cada envio):
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
+| Arquivo | Conteúdo |
+|---|---|
+| `app.js`, `estatisticas.js` | Funcionamento do app |
+| `data.js`, `pokemon.js`, `tipos.js`, `evolucoes.js` | Dados gerados a partir do PokeAPI |
+| `exclusivos.js` | Pokémon que não dá para obter em cada versão (Serebii e outros, conferido em dez/2026) |
+| `locais.json` | Onde capturar (PokeAPI) |
+| `SEM_CAPTURA`, no `app.js` | Pokémon sem forma atual de obter (Bulbapedia, dez/2026); revisar quando houver evento novo |
 
 Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). O instalador do Windows abre o site publicado. O APK leva uma cópia do app, então precisa ser gerado de novo a cada mudança (`instalar/fontes/android/build.sh`).
 

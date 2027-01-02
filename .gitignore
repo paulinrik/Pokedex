@@ -1,2 +1,5 @@
 *.keystore
 instalar/fontes/android/sprites/
+
+node_modules/
+package-lock.json

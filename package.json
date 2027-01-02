@@ -1,0 +1,7 @@
+{
+  "name": "pokedex-checklist",
+  "private": true,
+  "description": "Checklist de Pokédex por jogo e versão",
+  "scripts": { "test": "node testes/dados.js && node testes/app.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
