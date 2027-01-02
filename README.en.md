@@ -19,7 +19,7 @@ A checklist for completing the Pokédex in your games, one version at a time. Fr
 
 ### Android (7.0 or newer)
 
-Current APK: **2.6**.
+Current APK: **2.6**. The language switch is available in the web app; the APK needs to be rebuilt to include this update.
 
 1. On your phone, download [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Tap the downloaded file.
