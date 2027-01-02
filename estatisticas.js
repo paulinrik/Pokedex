@@ -4,8 +4,8 @@ let escopo = null; // { dex, versao } mostrado nas estatísticas
 let periodo = 'dia';
 
 const diaDe = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
-const dataDoDia = dia => new Date(dia * 864e5).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const dataDoDia = dia => new Date(dia * 864e5).toLocaleDateString(idioma === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'UTC' });
+const plural = (n, um, varios) => { const palavra = idioma === 'en' ? ({dia:'day',dias:'days',mês:'month',meses:'months'}[n === 1 ? um : varios] || (n === 1 ? um : varios)) : (n === 1 ? um : varios); return `${n} ${palavra}`; };
 const criar = (tag, props = {}, ...filhos) => {
   const el = Object.assign(document.createElement(tag), props);
   el.append(...filhos);
@@ -47,12 +47,13 @@ function resumo(dexId, versao) {
     porcento: nums.length ? Math.floor(pegos.length / nums.length * 100) : 0 };
 }
 
-const nomeDex = d => d ? `${d.jogo} · ${d.nome.replace('Regional: ', 'Regional ')}` : 'National completa';
+const nomeDex = d => d ? `${d.jogo} · ${d.nome.replace('Regional: ', tr('Regional: ', 'Regional '))}` : tr('National completa', 'Full National Dex');
 const textoConclusao = r => {
-  if (!r.fim) return 'completada antes de o app guardar datas';
-  if (!r.inicio) return `em ${dataDoDia(diaDe(r.fim))}`;
+  if (!r.fim) return tr('completada antes de o app guardar datas', 'completed before the app began recording dates');
+  if (!r.inicio) return idioma === 'en' ? 'on ' + dataDoDia(diaDe(r.fim)) : 'em ' + dataDoDia(diaDe(r.fim));
   const dias = diaDe(r.fim) - diaDe(r.inicio);
-  return `${dias ? `em ${plural(dias, 'dia', 'dias')}` : 'no mesmo dia'} (${dataDoDia(diaDe(r.inicio))} a ${dataDoDia(diaDe(r.fim))})`;
+  if (idioma === 'en') return (dias ? 'in ' + plural(dias, 'dia', 'dias') : 'on the same day') + ' (' + dataDoDia(diaDe(r.inicio)) + ' to ' + dataDoDia(diaDe(r.fim)) + ')';
+  return (dias ? 'em ' + plural(dias, 'dia', 'dias') : 'no mesmo dia') + ' (' + dataDoDia(diaDe(r.inicio)) + ' a ' + dataDoDia(diaDe(r.fim)) + ')';
 };
 
 // Quantidade de capturas em cada dia, semana, mês ou ano
@@ -73,7 +74,7 @@ function serie(comData, tipo) {
     const curto = dia => dataDoDia(dia).slice(0, 5);
     const rotulo = tipo === 'ano' ? String(k)
       : tipo === 'mes' ? `${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][((k % 12) + 12) % 12]}/${String(Math.floor(k / 12)).slice(2)}`
-      : tipo === 'semana' ? `semana de ${curto(k * 7 - 3)}` : curto(k);
+      : tipo === 'semana' ? `${tr('semana de', 'week of')} ${curto(k * 7 - 3)}` : curto(k);
     return { rotulo, n: conta.get(k) || 0 };
   });
 }
@@ -116,7 +117,7 @@ function seletores() {
     const grade = criar('div', { className: 'jogos' });
     montarCartoes(grade, verDex);
     seletorEstat = criar('details', { className: 'seletor' },
-      criar('summary', {}, 'Pokédex: ', criar('strong'), criar('span', { textContent: 'Trocar' })), grade);
+      criar('summary', {}, tr('Pokédex: ', 'Pokédex: '), criar('strong'), criar('span', { textContent: 'Trocar' })), grade);
   }
   seletorEstat.querySelector('strong').textContent = tituloDex(escopo.dex);
   const jogo = DEXES.get(escopo.dex)?.jogo;
@@ -129,49 +130,49 @@ function seletores() {
 function quadroPeriodos(r) {
   const atuais = ['dia', 'semana', 'mes', 'ano'].map(t => serie(r.comData, t).at(-1).n);
   const dados = serie(r.comData, periodo), maior = Math.max(1, ...dados.map(d => d.n));
-  const botoes = criar('div', { className: 'chips segmentos' }, ...[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([id, texto]) => {
+  const botoes = criar('div', { className: 'chips segmentos' }, ...[['dia', tr('Dia', 'Day')], ['semana', tr('Semana', 'Week')], ['mes', tr('Mês', 'Month')], ['ano', tr('Ano', 'Year')]].map(([id, texto]) => {
     const b = criar('button', { type: 'button', textContent: texto, onclick: () => { periodo = id; mostrarEstatisticas(); } });
     b.setAttribute('aria-pressed', periodo === id);
     return b;
   }));
   const lista = criar('ul', { className: 'grafico' }, ...dados.map(d => linhaBarra(d.rotulo, d.n, maior, d.n)).reverse());
-  return bloco('Capturas por período',
-    criar('div', { className: 'numeros-est quatro' }, ...['Hoje', 'Semana', 'Mês', 'Ano'].map((t, i) => numeroGrande(atuais[i], t))),
+  return bloco(tr('Capturas por período', 'Catches over time'),
+    criar('div', { className: 'numeros-est quatro' }, ...[tr('Hoje', 'Today'), tr('Semana', 'Week'), tr('Mês', 'Month'), tr('Ano', 'Year')].map((t, i) => numeroGrande(atuais[i], t))),
     botoes, lista);
 }
 
 function quadroJornada(r) {
   const s = sequencias(r.comData), hoje = diaDe(Date.now());
   const itensLista = [];
-  const antiga = 'antes do registro de datas';
-  if (r.pegos) itensLista.push(linhaDado('Primeira captura', r.inicio ? dataDoDia(diaDe(r.inicio)) : antiga));
-  if (r.comData.length) itensLista.push(linhaDado('Última captura', dataDoDia(diaDe(r.comData.at(-1)))));
+  const antiga = tr('antes do registro de datas', 'before date tracking began');
+  if (r.pegos) itensLista.push(linhaDado(tr('Primeira captura', 'First catch'), r.inicio ? dataDoDia(diaDe(r.inicio)) : antiga));
+  if (r.comData.length) itensLista.push(linhaDado(tr('Última captura', 'Latest catch'), dataDoDia(diaDe(r.comData.at(-1)))));
   if (r.completa) {
-    itensLista.push(linhaDado('Concluída em', r.fim ? dataDoDia(diaDe(r.fim)) : antiga));
-    if (r.fim && r.inicio) itensLista.push(linhaDado('Da primeira à conclusão', plural(diaDe(r.fim) - diaDe(r.inicio), 'dia', 'dias')));
+    itensLista.push(linhaDado(tr('Concluída em', 'Completed on'), r.fim ? dataDoDia(diaDe(r.fim)) : antiga));
+    if (r.fim && r.inicio) itensLista.push(linhaDado(tr('Da primeira à conclusão', 'Time to completion'), plural(diaDe(r.fim) - diaDe(r.inicio), 'dia', 'dias')));
   } else if (r.inicio) {
-    itensLista.push(linhaDado('Dias desde a primeira', plural(hoje - diaDe(r.inicio), 'dia', 'dias')));
+    itensLista.push(linhaDado(tr('Dias desde a primeira', 'Days since first catch'), plural(hoje - diaDe(r.inicio), 'dia', 'dias')));
   }
   if (s.dias) {
-    itensLista.push(linhaDado('Dias com captura', s.dias),
-      linhaDado('Média por dia com captura', (r.comData.length / s.dias).toLocaleString('pt-BR', { maximumFractionDigits: 1 })),
-      linhaDado('Recorde em um dia', `${s.recorde[1]} (${dataDoDia(s.recorde[0])})`),
-      linhaDado('Sequência atual', plural(s.atual, 'dia', 'dias')),
-      linhaDado('Maior sequência', plural(s.melhor, 'dia', 'dias')));
+    itensLista.push(linhaDado(tr('Dias com captura', 'Days with catches'), s.dias),
+      linhaDado(tr('Média por dia com captura', 'Average catches per active day'), (r.comData.length / s.dias).toLocaleString('pt-BR', { maximumFractionDigits: 1 })),
+      linhaDado(tr('Recorde em um dia', 'Most catches in one day'), `${s.recorde[1]} (${dataDoDia(s.recorde[0])})`),
+      linhaDado(tr('Sequência atual', 'Current streak'), plural(s.atual, 'dia', 'dias')),
+      linhaDado(tr('Maior sequência', 'Longest streak'), plural(s.melhor, 'dia', 'dias')));
     // Previsão pelo ritmo dos últimos 30 dias
     const recentes = r.comData.filter(ms => hoje - diaDe(ms) < 30);
     if (!r.completa && recentes.length) {
       const janela = Math.min(30, hoje - diaDe(r.comData[0]) + 1);
       const faltam = Math.ceil((r.total - r.pegos) / (recentes.length / janela));
-      if (janela >= 3 && faltam < 3650) itensLista.push(linhaDado('No ritmo atual, completa em', `~${plural(faltam, 'dia', 'dias')}`));
+      if (janela >= 3 && faltam < 3650) itensLista.push(linhaDado(tr('No ritmo atual, completa em', 'At this pace, complete in'), `~${plural(faltam, 'dia', 'dias')}`));
     }
   }
   return bloco('Jornada', itensLista.length ? criar('ul', { className: 'dados' }, ...itensLista)
-    : criar('p', { textContent: 'Nenhum Pokémon capturado nesta Pokédex ainda.' }));
+    : criar('p', { textContent: tr('Nenhum Pokémon capturado nesta Pokédex ainda.', 'No Pokémon caught in this Pokédex yet.') }));
 }
 
 function quadroGeracoes(r) {
-  return bloco('Por geração', criar('ul', {}, ...GERACOES.flatMap((_, i) => {
+  return bloco(tr('Por geração', 'By generation'), criar('ul', {}, ...GERACOES.flatMap((_, i) => {
     const nums = r.nums.filter(n => geracaoDe(n) === i + 1);
     return nums.length ? [linhaBarra(`Gen ${i + 1}`, nums.filter(n => r.capturas.has(n)).length, nums.length)] : [];
   })));
@@ -182,7 +183,7 @@ function quadroTipos(r) {
     const nums = r.nums.filter(n => TIPOS[n - 1].includes(i + 1));
     return { nome, n: nums.filter(n => r.capturas.has(n)).length, total: nums.length };
   }).filter(t => t.total).sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n);
-  const caixa = criar('details', { className: 'quadro' }, criar('summary', { textContent: 'Por tipo' }),
+  const caixa = criar('details', { className: 'quadro' }, criar('summary', { textContent: tr('Por tipo', 'By type') }),
     criar('ul', {}, ...linhas.map(t => linhaBarra(t.nome, t.n, t.total))));
   caixa.open = tiposAbertos;
   caixa.ontoggle = () => { tiposAbertos = caixa.open; };
@@ -206,12 +207,12 @@ function quadrosGerais() {
   const inteiras = concluidas.filter(x => !x.versao).length;
   andamento.sort((a, b) => b.r.porcento - a.r.porcento || b.r.pegos - a.r.pegos);
   return [
-    bloco('Pokédex completas',
-      criar('div', { className: 'numeros-est' }, numeroGrande(`${inteiras}/${todas.length}`, 'Pokédex concluídas')),
+    bloco(tr('Pokédex completas', 'Completed Pokédexes'),
+      criar('div', { className: 'numeros-est' }, numeroGrande(`${inteiras}/${todas.length}`, tr('Pokédex concluídas', 'Pokédexes completed'))),
       concluidas.length
         ? criar('ul', { className: 'concluidas' }, ...concluidas.map(x => criar('li', {}, criar('b', { textContent: `🏆 ${x.nome}` }), criar('small', { textContent: textoConclusao(x.r) }))))
-        : criar('p', { textContent: 'Nenhuma ainda. As mais adiantadas aparecem abaixo.' })),
-    ...(andamento.length ? [bloco('Mais perto de completar',
+        : criar('p', { textContent: tr('Nenhuma ainda. As mais adiantadas aparecem abaixo.', 'None yet. Your closest completions are below.') })),
+    ...(andamento.length ? [bloco(tr('Mais perto de completar', 'Closest to completion'),
       criar('ul', {}, ...andamento.slice(0, 5).map(x => linhaBarra(x.nome, x.r.pegos, x.r.total))))] : []),
   ];
 }
@@ -221,12 +222,12 @@ function mostrarEstatisticas() {
   escopo ||= { dex: config.dex, versao: dex ? versaoDe(dex.jogo) : 'ambos' };
   const r = resumo(escopo.dex, escopo.versao);
   const partes = [seletores()];
-  if (config.shiny) partes.push(criar('p', { className: 'nota', textContent: '✨ Mostrando as listas shiny.' }));
+  if (config.shiny) partes.push(criar('p', { className: 'nota', textContent: tr('✨ Mostrando as listas shiny.', '✨ Showing shiny lists.') }));
   partes.push(bloco('Progresso', criar('div', { className: 'numeros-est' },
-    numeroGrande(r.pegos, 'capturados'), numeroGrande(r.total - r.pegos, 'faltando'),
-    numeroGrande(r.pegos && !r.porcento ? '<1%' : `${r.porcento}%`, r.completa ? 'completa 🏆' : `de ${r.total}`))));
+    numeroGrande(r.pegos, tr('capturados', 'caught')), numeroGrande(r.total - r.pegos, tr('faltando', 'missing')),
+    numeroGrande(r.pegos && !r.porcento ? '<1%' : `${r.porcento}%`, r.completa ? tr('completa 🏆', 'complete 🏆') : `${tr('de', 'of')} ${r.total}`))));
   if (r.semData) partes.push(criar('p', { className: 'nota',
-    textContent: `${plural(r.semData, 'captura foi marcada', 'capturas foram marcadas')} antes de o app guardar datas: ${r.semData === 1 ? 'conta' : 'contam'} no total, mas não nos períodos.` }));
+    textContent: tr(`${plural(r.semData, 'captura foi marcada', 'capturas foram marcadas')} antes de o app guardar datas: ${r.semData === 1 ? 'conta' : 'contam'} no total, mas não nos períodos.`, `${plural(r.semData, 'catch was checked', 'catches were checked')} before the app began recording dates. They count toward your total, but not in the time-based stats.`) }));
   partes.push(quadroPeriodos(r), quadroJornada(r), quadroGeracoes(r), quadroTipos(r), ...quadrosGerais());
   // Guarda a posição: trocar o conteúdo não pode jogar a tela para o topo
   const y = scrollY;

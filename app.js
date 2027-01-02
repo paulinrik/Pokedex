@@ -43,7 +43,7 @@ const VERSOES = {
   'Brilliant Diamond / Shining Pearl': ['Brilliant Diamond', 'Shining Pearl'],
   'Scarlet / Violet': ['Scarlet', 'Violet'],
 };
-const rotuloJuntos = jogo => VERSOES[jogo].length > 2 ? 'Todos' : 'Ambos';
+const rotuloJuntos = jogo => VERSOES[jogo].length > 2 ? tr('Todos', 'All') : tr('Ambos', 'Both');
 
 // Listas salvas. "geral" é a National completa; cada jogo tem "ambos" e uma por versão.
 // Normal e shiny são guardadas separadas; "geral" normal continua na chave antiga.
@@ -104,7 +104,7 @@ function alternar(num) {
     const donas = slotsDaTela().filter(s => listas.get(s)?.has(num));
     // Na National completa, desmarcar apaga também dos jogos: confirma antes
     const jogos = [...new Set(donas.filter(s => s !== 'geral').map(s => s.split('|')[0]))];
-    if (!jogoAtual() && jogos.length && !confirm(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`)) return false;
+    if (!jogoAtual() && jogos.length && !confirm(tr(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`, `Uncheck ${NOMES[num - 1]} in these lists too?\n${jogos.join('\n')}`))) return false;
     const antes = donas.map(s => [s, datas[tipo][s]?.[num]]);
     donas.forEach(s => { listas.get(s).delete(num); delete datas[tipo][s]?.[num]; });
     desfazer = () => antes.forEach(([s, quando]) => {
@@ -117,21 +117,23 @@ function alternar(num) {
     (datas[tipo][slot] ||= {})[num] = Date.now();
     desfazer = () => { listas.get(slot).delete(num); delete datas[tipo][slot]?.[num]; };
   }
-  if (!salvar(tipo)) alert('Não foi possível salvar neste navegador.');
+  if (!salvar(tipo)) alert(tr('Não foi possível salvar neste navegador.', 'Could not save in this browser.'));
   calcularCapturados();
   return () => { desfazer(); salvar(tipo); calcularCapturados(); };
 }
 
 // Tipos (ids do PokeAPI)
-const NOMES_TIPOS = ['Normal', 'Lutador', 'Voador', 'Venenoso', 'Terrestre', 'Pedra', 'Inseto', 'Fantasma', 'Aço', 'Fogo', 'Água', 'Planta', 'Elétrico', 'Psíquico', 'Gelo', 'Dragão', 'Sombrio', 'Fada'];
+const NOMES_TIPOS_PT = ['Normal', 'Lutador', 'Voador', 'Venenoso', 'Terrestre', 'Pedra', 'Inseto', 'Fantasma', 'Aço', 'Fogo', 'Água', 'Planta', 'Elétrico', 'Psíquico', 'Gelo', 'Dragão', 'Sombrio', 'Fada'];
+let NOMES_TIPOS = idioma === 'en' ? TIPOS_EN : NOMES_TIPOS_PT;
 const CORES_TIPOS = ['#8a8a6e', '#b83a30', '#7d6fc4', '#8e3f96', '#a8843a', '#98843a', '#7f9220', '#63508a', '#72728c', '#d9641e', '#3f72c8', '#4f9a37', '#b08c00', '#d8416f', '#3c9696', '#5f35d8', '#624d40', '#b8628a'];
 const seloTipo = t => Object.assign(document.createElement('b'), { className: 'tipo', textContent: NOMES_TIPOS[t - 1], style: `background:${CORES_TIPOS[t - 1]}` });
 const sprite = num => `${SPRITES}${config.shiny ? 'shiny/' : ''}${num}.png`;
 let tipoFiltro = 0;
 
 // Número do Pokémon evoluído -> [de qual evolui, como]
-const COMO_EVOLUIU = new Map(Object.entries(EVOLUI).flatMap(([de, lista]) =>
-  lista.map(([para, como]) => [para, [Number(de), como]])));
+const montarEvoluicoesTraduzidas = () => new Map(Object.entries(EVOLUI).flatMap(([de, lista]) =>
+  lista.map(([para, como]) => [para, [Number(de), traduzirMetodo(como)]])));
+let COMO_EVOLUIU = montarEvoluicoesTraduzidas();
 
 const itens = NOMES.map((nome, i) => {
   const num = i + 1;
@@ -146,13 +148,13 @@ const itens = NOMES.map((nome, i) => {
   if (COMO_EVOLUIU.has(num)) {
     const [de, como] = COMO_EVOLUIU.get(num);
     const linha = document.createElement('em');
-    linha.textContent = `De ${NOMES[de - 1]}: ${como}`;
+    linha.textContent = tr('De', 'From') + ' ' + NOMES[de - 1] + ': ' + como;
     botao.append(linha);
   }
   botao.onclick = () => marcar(num);
   botao.oncontextmenu = e => { e.preventDefault(); abrirDetalhe(num); };
   const info = li.querySelector('.info');
-  info.setAttribute('aria-label', `Detalhes de ${nome}`);
+  info.setAttribute('aria-label', tr(`Detalhes de ${nome}`, `Details for ${nome}`));
   info.onclick = () => abrirDetalhe(num);
   const [familia, estagio] = EVOLUCAO[i];
   return { num, li, botao, img: li.querySelector('img'), tipos, familia, estagio, gen: geracaoDe(num), busca: normalizar(nome), rotulo: li.querySelector('small') };
@@ -166,7 +168,7 @@ $('detalhe').addEventListener('close', () => document.body.append($('desfazer'),
 let fimDesfazer;
 function oferecerDesfazer(num, pego, desfazer) {
   const caixa = $('desfazer');
-  caixa.querySelector('span').textContent = `${NOMES[num - 1]} ${pego ? 'capturado' : 'desmarcado'}`;
+  caixa.querySelector('span').textContent = `${NOMES[num - 1]} ${pego ? tr('capturado', 'caught') : tr('desmarcado', 'unchecked')}`;
   caixa.querySelector('button').onclick = () => {
     caixa.hidden = true;
     desfazer();
@@ -198,8 +200,8 @@ function comemorar(p) {
   const naDex = ordenados.filter(permitido);
   if (!naDex.includes(p)) return;
   const completa = lista => lista.every(x => capturados.has(x.num));
-  const texto = completa(naDex) ? '🏆 Pokédex completa!'
-    : completa(naDex.filter(x => x.gen === p.gen)) ? `🎉 Geração ${p.gen} completa!` : '';
+  const texto = completa(naDex) ? tr('🏆 Pokédex completa!', '🏆 Pokédex complete!')
+    : completa(naDex.filter(x => x.gen === p.gen)) ? tr(`🎉 Geração ${p.gen} completa!`, `🎉 Generation ${p.gen} complete!`) : '';
   if (!texto) return;
   camada().append($('festa'));
   $('festa').textContent = texto;
@@ -238,7 +240,7 @@ async function abrirDetalhe(num) {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-current', x.num === num);
-    const como = COMO_EVOLUIU.get(x.num)?.[1] || (familia.length > 1 ? 'Primeiro estágio' : 'Não evolui');
+    const como = COMO_EVOLUIU.get(x.num)?.[1] || (familia.length > 1 ? tr('Primeiro estágio', 'First stage') : tr('Não evolui', 'Does not evolve'));
     b.append(Object.assign(new Image(), { src: sprite(x.num), alt: '' }),
       Object.assign(document.createElement('strong'), { textContent: NOMES[x.num - 1] }),
       Object.assign(document.createElement('small'), { textContent: como }));
@@ -279,24 +281,28 @@ $('topo').onclick = () => scrollTo({ top: 0, behavior: comMovimento() ? 'smooth'
 
 function atualizarBotaoDetalhe() {
   const pego = capturados.has(aberto);
-  $('d-marcar').textContent = pego ? '✓ Capturado (tocar para desmarcar)' : 'Marcar como capturado';
+  $('d-marcar').textContent = pego ? tr('✓ Capturado (tocar para desmarcar)', '✓ Caught (tap to uncheck)') : tr('Marcar como capturado', 'Mark as caught');
   $('d-marcar').setAttribute('aria-pressed', pego);
 }
 async function mostrarLocais(num) {
   const jogo = jogoAtual(), caixa = $('d-locais');
   const escrever = (...linhas) => caixa.replaceChildren(...linhas.map(t => Object.assign(document.createElement('li'), { textContent: t })));
-  $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
-  if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
-  escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=19')).json(); }
-  catch { return escrever('Sem conexão para carregar os locais.'); }
+  $('d-jogo').textContent = jogo ? `${tr('Locais registrados em', 'Recorded locations in')} ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : tr('Locais registrados', 'Recorded locations');
+  $('d-aviso-locais').textContent = tr(
+    'A lista pode estar incompleta e não mostra todos os métodos ou condições. Um local pode corresponder a presente, troca ou encontro especial; não significa necessariamente encontro selvagem.',
+    'This list may be incomplete and does not show every method or condition. A location may refer to a gift, trade, or special encounter; it does not necessarily mean a wild encounter.'
+  );
+  if (!jogo) return escrever(tr('Escolha um jogo em Ajustes para ver os locais.', 'Choose a game in Settings to see locations.'));
+  escrever(tr('Carregando…', 'Loading…'));
+  try { locais ||= await (await fetch('locais.json?v=21')).json(); }
+  catch { return escrever(tr('Sem conexão para carregar os locais.', 'No connection to load locations.')); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
   const achados = (locais[jogo]?.[num] || []).filter(([, vs]) => v < 0 || vs.includes(v));
-  if (!locais[jogo]) return escrever('Ainda não há dados de locais para este jogo.');
-  if (!achados.length) return escrever('Sem local registrado. Pode ser por evolução, troca, evento ou método especial.');
+  if (!locais[jogo]) return escrever(tr('Ainda não há dados de locais para este jogo.', 'Location data is not available for this game yet.'));
+  if (!achados.length) return escrever(tr('Sem local registrado. Pode ser por evolução, troca, evento ou método especial.', 'No location listed. It may be obtained by evolving, trading, an event, or a special method.'));
   escrever(...achados.map(([local, vs]) =>
-    v < 0 && vs.length < versoes.length ? `${local} (só ${vs.map(i => versoes[i]).join(', ')})` : local));
+    v < 0 && vs.length < versoes.length ? `${local} (${tr('só', 'only')} ${vs.map(i => versoes[i]).join(', ')})` : local));
 }
 $('d-fechar').onclick = () => $('detalhe').close();
 $('detalhe').onclick = e => { if (e.target === $('detalhe')) $('detalhe').close(); };
@@ -310,7 +316,7 @@ $('shiny').onclick = () => { config.shiny = !config.shiny; salvarConfig(); };
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = rotulo;
-  b.setAttribute('aria-label', i ? `Geração ${i}` : 'Todas as gerações');
+  b.setAttribute('aria-label', i ? tr(`Geração ${i}`, `Generation ${i}`) : tr('Todas as gerações', 'All generations'));
   b.setAttribute('aria-pressed', i === 0);
   b.onclick = () => {
     geracao = i;
@@ -349,7 +355,7 @@ function aplicarDex() {
   const dex = DEXES.get(config.dex);
   numeros = new Map(dex ? dex.lista : itens.map(p => [p.num, p.num]));
   ordenados = [...numeros.keys()].map(n => itens[n - 1]);
-  $('dex-topo').textContent = dex ? `${dex.jogo} · ${dex.nome}` : 'National completa';
+  $('dex-topo').textContent = dex ? `${dex.jogo} · ${dex.nome.replace('Regional: ', tr('Regional: ', 'Regional '))}` : tr('National completa', 'Full National Dex');
   $('versoes').replaceChildren(...botoesVersao(dex?.jogo));
 }
 
@@ -455,7 +461,7 @@ function atualizar() {
   for (const p of visiveis) {
     if (p.img.getAttribute('src') !== sprite(p.num)) p.img.src = sprite(p.num);
     const n = numeros.get(p.num);
-    p.rotulo.textContent = n === undefined ? 'Fora desta dex'
+    p.rotulo.textContent = n === undefined ? tr('Fora desta dex', 'Outside this dex')
       : '#' + String(n).padStart(config.dex ? 3 : 4, '0');
   }
 
@@ -464,7 +470,7 @@ function atualizar() {
   const contabilizados = naDex.filter(p =>
     geracao ? p.gen === geracao : !config.barras || config.gens.includes(p.gen));
   const [pegos, total] = conta(contabilizados);
-  $('contador').textContent = `${pegos} de ${total} ${config.shiny ? 'shiny' : 'capturados'}`;
+  $('contador').textContent = `${pegos} ${tr('de', 'of')} ${total} ${config.shiny ? 'shiny' : tr('capturados', 'caught')}`;
   const porcento = total ? Math.floor(pegos / total * 100) : 0;
   $('percentual').textContent = pegos && !porcento ? '<1%' : `${porcento}%`;
   $('progresso').style.width = `${total ? pegos / total * 100 : 0}%`;
@@ -483,9 +489,9 @@ function atualizar() {
   }));
 
   $('vazio').hidden = emConfig || visiveis.length > 0;
-  $('vazio').textContent = aba === 'capturados' && !termo ? 'Nenhum capturado aqui ainda.'
-    : (config.esconder || aba === 'faltando') && !termo && total && pegos === total ? 'Tudo capturado por aqui!'
-    : 'Nenhum Pokémon encontrado.';
+  $('vazio').textContent = aba === 'capturados' && !termo ? tr('Nenhum capturado aqui ainda.', 'No Pokémon caught here yet.')
+    : (config.esconder || aba === 'faltando') && !termo && total && pegos === total ? tr('Tudo capturado por aqui!', 'Everything here is caught!')
+    : tr('Nenhum Pokémon encontrado.', 'No Pokémon found.');
 }
 
 // Configurações
@@ -535,7 +541,11 @@ function botaoDex(id, titulo, detalhe, escolher) {
 }
 function tituloDex(id) {
   const dex = DEXES.get(id);
-  return dex ? `${dex.jogo} · ${dex.nome.startsWith('Regional') ? `Regional · ${dex.nome.replace('Regional: ', '')}` : 'National'}` : 'National completa';
+  if (!dex) return tr('National completa', 'Full National Dex');
+  const nome = dex.nome.startsWith('Regional')
+    ? tr('Regional', 'Regional') + ' · ' + dex.nome.replace('Regional: ', '')
+    : tr('National', 'National');
+  return dex.jogo + ' · ' + nome;
 }
 // Marca nos cartões a Pokédex e a versão escolhidas
 function pintarCartoes(destino, dexId, versao, escolher) {
@@ -549,10 +559,10 @@ function marcarDex() {
 
 // Cartões coloridos de cada jogo, por geração
 function montarCartoes(destino, escolher) {
-destino.append(botaoDex('', 'National completa', 'Todos os 1025', escolher));
+destino.append(botaoDex('', tr('National completa', 'Full National Dex'), tr('Todos os 1025', 'All 1025'), escolher));
 for (let gen = 1; gen <= 9; gen++) {
   const titulo = document.createElement('h2');
-  titulo.textContent = `Geração ${gen}`;
+  titulo.textContent = tr(`Geração ${gen}`, `Generation ${gen}`);
   destino.append(titulo);
   for (const j of JOGOS) {
     // Jogo sem tema definido vai para a última geração, com cor neutra
@@ -567,10 +577,10 @@ for (let gen = 1; gen <= 9; gen++) {
       className: String(n).startsWith('other/') ? 'render' : '' })));
     card.querySelector('h3').textContent = j.jogo;
     card.querySelector('.chips').dataset.jogo = j.jogo;
-    card.querySelector('p').textContent = j.dexes.length > 1 ? `Escolha uma das ${j.dexes.length} opções:` : 'Só tem Pokédex regional:';
+    card.querySelector('p').textContent = j.dexes.length > 1 ? tr(`Escolha uma das ${j.dexes.length} opções:`, `Choose one of ${j.dexes.length} options:`) : tr('Só tem Pokédex regional:', 'Regional Pokédex only:');
     card.querySelector('.opcoes').append(...j.dexes.map(d => d.nome.startsWith('Regional')
       ? botaoDex(d.id, 'Regional', `${d.nome.replace('Regional: ', '')} · ${d.lista.length}`, escolher)
-      : botaoDex(d.id, 'National', `Todos até #${d.lista.length}`, escolher)));
+      : botaoDex(d.id, 'National', `${tr('Todos até', 'All up to')} #${d.lista.length}`, escolher)));
     destino.append(card);
   }
 }
@@ -638,9 +648,9 @@ const totalDe = listas => new Set([...listas.values()].flatMap(s => [...s])).siz
 function importar(substituir) {
   let lidos;
   try { lidos = lerCodigo($('codigo').value); }
-  catch { return avisar('Código inválido. Copie o código inteiro, começando por PKDX.'); }
-  const conta = c => `${totalDe(c.normal)} capturados e ${totalDe(c.shiny || new Map())} shiny`;
-  if (substituir && !confirm(`Trocar suas listas (${conta(colecoes)}) pelas do código (${lidos.shiny ? conta(lidos) : `${totalDe(lidos.normal)} capturados; o shiny não muda`})?`)) return;
+  catch { return avisar(tr('Código inválido. Copie o código inteiro, começando por PKDX.', 'Invalid code. Copy the entire code, starting with PKDX.')); }
+  const conta = c => `${totalDe(c.normal)} ${tr('capturados e', 'caught and')} ${totalDe(c.shiny || new Map())} shiny`;
+  if (substituir && !confirm(tr(`Trocar suas listas (${conta(colecoes)}) pelas do código (${lidos.shiny ? conta(lidos) : `${totalDe(lidos.normal)} capturados; o shiny não muda`})?`, `Replace your lists (${conta(colecoes)}) with the code's lists (${lidos.shiny ? conta(lidos) : `${totalDe(lidos.normal)} caught; shiny stays unchanged`})?`))) return;
   $('desfazer').hidden = true; // o desfazer antigo não vale para as listas novas
   for (const tipo of ['normal', 'shiny']) {
     const novas = lidos[tipo];
@@ -656,10 +666,10 @@ function importar(substituir) {
       }
       listas.set(slot, new Set([...tinha, ...set]));
     }
-    if (!salvar(tipo)) return avisar('Não foi possível salvar neste navegador.');
+    if (!salvar(tipo)) return avisar(tr('Não foi possível salvar neste navegador.', 'Could not save in this browser.'));
   }
   atualizar();
-  avisar(`${substituir ? 'Listas substituídas' : 'Listas juntadas'}. Total: ${totalDe(colecoes.normal)} capturados.`);
+  avisar(`${substituir ? tr('Listas substituídas', 'Lists replaced') : tr('Listas juntadas', 'Lists merged')}. ${tr('Total:', 'Total:')} ${totalDe(colecoes.normal)} ${tr('capturados.', 'caught.')}`);
 }
 
 $('copiar').onclick = async () => {
@@ -669,7 +679,7 @@ $('copiar').onclick = async () => {
   let copiou = false;
   try { await navigator.clipboard.writeText(campo.value); copiou = true; }
   catch { copiou = document.execCommand('copy'); }
-  avisar(copiou ? `Código com todas as listas copiado (${totalDe(colecoes.normal)} capturados).` : 'Selecione o código acima e copie.');
+  avisar(copiou ? tr(`Código com todas as listas copiado (${totalDe(colecoes.normal)} capturados).`, `Code with all lists copied (${totalDe(colecoes.normal)} caught).`) : tr('Selecione o código acima e copie.', 'Select and copy the code above.'));
 };
 $('juntar').onclick = () => importar(false);
 $('substituir').onclick = () => importar(true);
@@ -685,15 +695,36 @@ $('arquivo').onchange = async () => {
   if (!arq) return;
   $('codigo').value = await arq.text();
   $('arquivo').value = '';
-  avisar('Arquivo carregado. Escolha Juntar ou Substituir.');
+  avisar(tr('Arquivo carregado. Escolha Juntar ou Substituir.', 'File loaded. Choose Merge or Replace.'));
 };
 // O app Android (WebView) não baixa nem abre arquivos: lá só o código
 if (noApp) $('por-arquivo').hidden = true;
 
-$('versao-app').textContent = VERSAO;
+$('versao-app').textContent = `v${VERSAO}`;
 if (!navigator.vibrate) $('vibrar').closest('label').hidden = true;
 aplicarDex();
 atualizar();
 
 
+addEventListener('idioma-alterado', () => {
+  NOMES_TIPOS = idioma === 'en' ? TIPOS_EN : NOMES_TIPOS_PT;
+  $('tipo').replaceChildren(new Option(tr('Tipo', 'Type'), 0), ...NOMES_TIPOS.map((n, i) => new Option(n, i + 1)));
+  $('tipo').value = String(tipoFiltro);
+  COMO_EVOLUIU = montarEvoluicoesTraduzidas();
+  for (const p of itens) {
+    p.li.querySelector('i').replaceChildren(...p.tipos.map(seloTipo));
+    const linha = p.botao.querySelector('em');
+    if (COMO_EVOLUIU.has(p.num)) {
+      const [de, como] = COMO_EVOLUIU.get(p.num);
+      if (linha) linha.textContent = tr('De', 'From') + ' ' + NOMES[de - 1] + ': ' + como;
+    }
+  }
+  $('jogos').replaceChildren();
+  montarCartoes($('jogos'), escolherDex);
+  aplicarDex();
+  marcarDex();
+  seletorEstat = null;
+  atualizar();
+  if ($('detalhe').open) abrirDetalhe(aberto);
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
