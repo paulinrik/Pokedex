@@ -1,4 +1,4 @@
-const VERSAO = '2.7'; // a mesma do AndroidManifest.xml (os testes conferem)
+const VERSAO = '2.6'; // a mesma do AndroidManifest.xml (os testes conferem)
 
 // Primeiro e último número de cada geração
 const GERACOES = [[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722,809],[810,905],[906,1025]];
@@ -123,15 +123,17 @@ function alternar(num) {
 }
 
 // Tipos (ids do PokeAPI)
-const NOMES_TIPOS = idioma === 'en' ? TIPOS_EN : ['Normal', 'Lutador', 'Voador', 'Venenoso', 'Terrestre', 'Pedra', 'Inseto', 'Fantasma', 'Aço', 'Fogo', 'Água', 'Planta', 'Elétrico', 'Psíquico', 'Gelo', 'Dragão', 'Sombrio', 'Fada'];
+const NOMES_TIPOS_PT = ['Normal', 'Lutador', 'Voador', 'Venenoso', 'Terrestre', 'Pedra', 'Inseto', 'Fantasma', 'Aço', 'Fogo', 'Água', 'Planta', 'Elétrico', 'Psíquico', 'Gelo', 'Dragão', 'Sombrio', 'Fada'];
+let NOMES_TIPOS = idioma === 'en' ? TIPOS_EN : NOMES_TIPOS_PT;
 const CORES_TIPOS = ['#8a8a6e', '#b83a30', '#7d6fc4', '#8e3f96', '#a8843a', '#98843a', '#7f9220', '#63508a', '#72728c', '#d9641e', '#3f72c8', '#4f9a37', '#b08c00', '#d8416f', '#3c9696', '#5f35d8', '#624d40', '#b8628a'];
 const seloTipo = t => Object.assign(document.createElement('b'), { className: 'tipo', textContent: NOMES_TIPOS[t - 1], style: `background:${CORES_TIPOS[t - 1]}` });
 const sprite = num => `${SPRITES}${config.shiny ? 'shiny/' : ''}${num}.png`;
 let tipoFiltro = 0;
 
 // Número do Pokémon evoluído -> [de qual evolui, como]
-const COMO_EVOLUIU = new Map(Object.entries(EVOLUI).flatMap(([de, lista]) =>
+const montarEvoluicoesTraduzidas = () => new Map(Object.entries(EVOLUI).flatMap(([de, lista]) =>
   lista.map(([para, como]) => [para, [Number(de), traduzirMetodo(como)]])));
+let COMO_EVOLUIU = montarEvoluicoesTraduzidas();
 
 const itens = NOMES.map((nome, i) => {
   const num = i + 1;
@@ -696,5 +698,24 @@ aplicarDex();
 atualizar();
 
 
-addEventListener('idioma-alterado', () => { atualizar(); if ($('detalhe').open) abrirDetalhe(aberto); });
+addEventListener('idioma-alterado', () => {
+  NOMES_TIPOS = idioma === 'en' ? TIPOS_EN : NOMES_TIPOS_PT;
+  $('tipo').replaceChildren(new Option(tr('Tipo', 'Type'), 0), ...NOMES_TIPOS.map((n, i) => new Option(n, i + 1)));
+  $('tipo').value = String(tipoFiltro);
+  COMO_EVOLUIU = montarEvoluicoesTraduzidas();
+  for (const p of itens) {
+    p.li.querySelector('i').replaceChildren(...p.tipos.map(seloTipo));
+    const linha = p.botao.querySelector('em');
+    if (COMO_EVOLUIU.has(p.num)) {
+      const [de, como] = COMO_EVOLUIU.get(p.num);
+      if (linha) linha.textContent = 'De ' + NOMES[de - 1] + ': ' + como;
+    }
+  }
+  $('jogos').replaceChildren();
+  montarCartoes($('jogos'), escolherDex);
+  marcarDex();
+  seletorEstat = null;
+  atualizar();
+  if ($('detalhe').open) abrirDetalhe(aberto);
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
