@@ -74,6 +74,32 @@ const testes = {
     await p.click('#nome-dex');
     assert(await p.isVisible('#jogos'));
   },
+  async 'inglês: troca pelo botão e não sobra texto em português'(p) {
+    await p.evaluate(() => escolherDex('Omega Ruby / Alpha Sapphire|Hoenn'));
+    await p.click('#lista .card >> nth=0');
+    await Promise.all([p.waitForNavigation(), p.click('#idioma')]);
+    const portugues = /[ãõçáéíóúâêô]|\b(de|Todos|Faltando|Capturados|Ajustes|Jogo|Trocar|Geração|Buscar)\b/;
+    const semPokemon = async () => (await p.evaluate(() => document.body.innerText)).replace(/Pok[ée](mon|dex(es)?|\b)|Flabébé/gi, '');
+    const telas = [await semPokemon()];
+    await p.click('#lista .info >> nth=0');
+    await p.waitForTimeout(500);
+    telas.push(await semPokemon());
+    await p.keyboard.press('Escape');
+    await p.click('[data-aba=config]');
+    telas.push(await semPokemon());
+    await p.click('[data-sub=estat]');
+    telas.push(await semPokemon());
+    assert.equal(await p.getAttribute('html', 'lang'), 'en');
+    for (const texto of telas) assert.equal(texto.match(portugues)?.[0], undefined, `sobrou português: ${texto.split('\n').find(l => portugues.test(l))}`);
+    assert.equal(await p.textContent('#n-capturados'), '1');
+  },
+  async 'ficha mostra o método de encontro'(p) {
+    await p.evaluate(() => escolherDex('Sword / Shield|Galar'));
+    await p.fill('#busca', 'grookey');
+    await p.click('#lista .info >> nth=0');
+    await p.waitForSelector('#d-locais small');
+    assert.match(await p.textContent('#d-locais'), /Postwick.*presente · nv\. 5/s);
+  },
   async 'sem rolagem para os lados'(p) {
     for (const aba of ['todos', 'config']) {
       await p.click(`[data-aba=${aba}]`);
@@ -86,7 +112,7 @@ servidor.listen(0, async () => {
   const navegador = await chromium.launch();
   let falhas = 0;
   for (const [nome, teste] of Object.entries(testes)) {
-    const contexto = await navegador.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
+    const contexto = await navegador.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block', locale: 'pt-BR' });
     // Sem imagens externas: os testes não dependem da internet
     await contexto.route('**/*githubusercontent*', rota => rota.abort());
     const pagina = await contexto.newPage(), errosDaPagina = [];

@@ -1,5 +1,5 @@
-const CACHE = 'pokedex-v21';
-const ARQUIVOS = ['./', 'index.html', 'style.css?v=21', 'app.js?v=21', 'i18n.js?v=21', 'estatisticas.js?v=21', 'pokemon.js?v=21', 'evolucoes.js?v=21', 'data.js?v=21', 'tipos.js?v=21', 'exclusivos.js?v=21', 'locais.json?v=21', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pokedex-v22';
+const ARQUIVOS = ['./', 'index.html', 'style.css?v=22', 'app.js?v=22', 'i18n.js?v=22', 'estatisticas.js?v=22', 'pokemon.js?v=22', 'evolucoes.js?v=22', 'data.js?v=22', 'tipos.js?v=22', 'exclusivos.js?v=22', 'locais.json?v=22', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 // Imagens ficam num cache à parte, que não é apagado quando o app é atualizado
 const IMAGENS = 'imagens-pokedex';

@@ -4,7 +4,7 @@
 
 [![Testes](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml/badge.svg)](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml)
 
-Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios. No app web, use o botão **EN** no topo para alternar entre português e inglês.
+Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios. Use o botão **EN** no topo para alternar entre português e inglês (o app começa no idioma do aparelho).
 
 ### [▶ Abrir o app no navegador](https://paulinrik.github.io/Pokedex/) · [Baixar para Android](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk)
 
@@ -21,7 +21,7 @@ Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grá
 
 ### Android (7.0 ou mais novo)
 
-Versão atual do APK: **2.6** (atalho para trocar de jogo, busca sem saltos e links que abrem no navegador).
+Versão atual do APK: **2.7** (português e inglês, e locais com método e nível de encontro).
 
 1. No celular, baixe o [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Toque no arquivo baixado.
@@ -98,7 +98,7 @@ Desinstalar o app ou limpar os dados apaga as listas, então guarde um código c
 
 ### Limites dos dados de encontro
 
-A ficha chama essa seção **Locais registrados** porque um local não garante que o Pokémon apareça como encontro selvagem. O conjunto `locais.json` guarda Pokémon, local e versões; ele não preserva método, horário, clima, taxa ou outras condições. A lista pode incluir presentes e encontros especiais, e está incompleta. Ela cobre os jogos até Sword/Shield; Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet e Legends: Z-A ainda não têm esses dados.
+A ficha chama essa seção **Locais registrados** porque um local não garante que o Pokémon apareça como encontro selvagem. Cada local mostra o método (grama, surf, presente, horda, raid etc.) e o nível, mas não horário, estação, clima, taxa ou outras condições. A lista pode incluir presentes e encontros especiais, e está incompleta. Ela cobre os jogos até Sword/Shield; Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet e Legends: Z-A ainda não têm esses dados.
 
 Há lacunas conhecidas no PokeAPI para [trocas dentro do jogo](https://github.com/PokeAPI/pokeapi/issues/1451), [enxames em Ruby/Sapphire/Emerald](https://github.com/PokeAPI/pokeapi/issues/1471), [Pokéwalker em HeartGold/SoulSilver](https://github.com/PokeAPI/pokeapi/issues/1458), [pesca, surf e mergulho em Omega Ruby/Alpha Sapphire](https://github.com/PokeAPI/pokeapi/issues/1456) e [encontros especiais em X/Y, Sun/Moon e Ultra Sun/Ultra Moon](https://github.com/PokeAPI/pokeapi/issues/1454). Para confirmar o método, consulte a [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page) ou os guias por área da [Serebii](https://www.serebii.net/pokearth/). Por exemplo, os iniciais de Sword/Shield são presentes em Postwick, não encontros selvagens da Route 1 ([presentes](https://www.serebii.net/swordshield/gift.shtml), [Route 1](https://www.serebii.net/pokearth/galar/route1.shtml)).
 
@@ -130,9 +130,10 @@ npm test
 | Arquivo | Conteúdo |
 |---|---|
 | `app.js`, `estatisticas.js` | Funcionamento do app |
+| `i18n.js` | Idioma (português e inglês) |
 | `data.js`, `pokemon.js`, `tipos.js`, `evolucoes.js` | Dados gerados a partir do PokeAPI |
 | `exclusivos.js` | Pokémon que não dá para obter em cada versão (Serebii e outros, conferido em dez/2026) |
-| `locais.json` | Locais por jogo e versão (PokeAPI; método/condições não incluídos) |
+| `locais.json` | Locais por jogo e versão, com método e nível (PokeAPI) |
 | `SEM_CAPTURA`, no `app.js` | Pokémon sem forma atual de obter (Bulbapedia, dez/2026); revisar quando houver evento novo |
 
 Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). O instalador do Windows abre o site publicado. O APK leva uma cópia do app, então precisa ser gerado de novo a cada mudança (`instalar/fontes/android/build.sh`).

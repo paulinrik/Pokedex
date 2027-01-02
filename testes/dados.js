@@ -45,6 +45,12 @@ for (const jogo in locais) {
   conferir(Object.keys(locais[jogo]).every(n => valido(Number(n))), `Número inválido nos locais de ${jogo}`);
 }
 
+const [evo, evoEn] = vm.runInContext('[EVOLUI, EVOLUI_EN]', c);
+conferir(JSON.stringify(Object.entries(evo).map(([de, l]) => [de, l.map(x => x[0])])) === JSON.stringify(Object.entries(evoEn).map(([de, l]) => [de, l.map(x => x[0])])), 'Evoluções em inglês diferentes das em português');
+
+const metodos = new Set([...app.match(/const METODOS = \{.*\};/)[0].matchAll(/(\d+):\[/g)].map(m => Number(m[1])));
+conferir(Object.values(locais).every(j => Object.values(j).every(l => l.every(([, vs, ms, min, max]) => vs.length && ms.length && ms.every(m => metodos.has(m)) && min <= max))), 'Local sem método conhecido ou com nível inválido');
+
 const versaoApk = ler('instalar/fontes/android/AndroidManifest.xml').match(/versionName="([^"]+)"/)[1];
 conferir(app.includes(`const VERSAO = '${versaoApk}'`), `VERSAO do app.js diferente do APK (${versaoApk})`);
 conferir(ler('README.md').includes(`**${versaoApk}**`), `README não cita a versão ${versaoApk}`);

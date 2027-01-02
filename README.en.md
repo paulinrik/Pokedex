@@ -8,7 +8,7 @@ A checklist for completing the Pokédex in your games, one version at a time. Fr
 
 | Pokémon list | Details | Choose a game | Statistics |
 |---|---|---|---|
-| ![Pokémon list](docs/tela-lista.png) | ![Pokémon details](docs/tela-ficha.png) | ![Game cards](docs/tela-jogos.png) | ![Statistics](docs/tela-estatisticas.png) |
+| ![Pokémon list](docs/en/tela-lista.png) | ![Pokémon details](docs/en/tela-ficha.png) | ![Game cards](docs/en/tela-jogos.png) | ![Statistics](docs/en/tela-estatisticas.png) |
 
 - Regional or National Pokédex for each game, from Red/Blue through Legends: Z-A.
 - Show only Pokémon obtainable in your version without trading, or combine versions for a living dex.
@@ -19,7 +19,7 @@ A checklist for completing the Pokédex in your games, one version at a time. Fr
 
 ### Android (7.0 or newer)
 
-Current APK: **2.6**. The language switch is available in the web app; the APK needs to be rebuilt to include this update.
+Current APK: **2.7** (English and Portuguese, and locations with encounter method and level).
 
 1. On your phone, download [Pokedex.apk](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk).
 2. Tap the downloaded file.
@@ -71,32 +71,32 @@ Choose a game with **Change game** at the top (or under **Settings → Pokédex*
 
 - **One version** (for example, Omega Ruby): shows Pokémon obtainable in that version without trading.
 - **Both / All:** shows all Pokémon in the game. Useful for a living dex.
-- **Full National Dex:** combines all games.
+- **Full National:** combines all games.
 
-Versions of the same game share a list. Unchecking a Pokémon in **Full National Dex** also removes it from game lists; the app asks first.
+Versions of the same game share a list. Unchecking a Pokémon in **Full National** also removes it from game lists; the app asks first.
 
 ### Settings
 
 | Option | What it does |
 |---|---|
-| Hide caught Pokémon | Removes caught Pokémon from the All tab |
-| Show evolution line in search | Shows the entire family in search results |
-| Evolution method | Shows level, item, or trade details on cards |
+| Hide caught | Removes caught Pokémon from the All tab |
+| Evolution line in search | Shows the entire family in search results |
+| How it evolves | Shows level, item, or trade details on cards |
 | Progress by generation | Shows each generation's progress; select one to filter |
 | Animation / vibration | Effects when checking off Pokémon (vibration is not available on iPhone) |
-| Currently unavailable / Mythical Pokémon | Shows or hides these Pokémon |
+| Currently unobtainable / Mythicals | Shows or hides these Pokémon |
 
 ## Move your lists to another device
 
 Lists are stored on the device. The Android app and browser keep separate lists.
 
-Go to **Settings → Transfer to another device**, select **Copy my code**, paste it on the other device, then choose **Merge** or **Replace**. The code includes all lists and catch dates.
+Go to **Settings → Move to another device**, select **Copy my code**, paste it on the other device, then choose **Merge** or **Replace**. The code includes all lists and catch dates.
 
 Uninstalling the app or clearing its data deletes the lists, so keep a backup code.
 
 ### Encounter data limits
 
-The details screen calls this section **Recorded locations** because a location does not guarantee a wild encounter. `locais.json` stores Pokémon, location, and game versions; it drops the encounter method, time, weather, rate, and other conditions. It may include gifts and special encounters, and it is incomplete. Coverage currently goes through Sword/Shield; Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet, and Legends: Z-A do not have these data yet.
+The details screen calls this section **Recorded locations** because a location does not guarantee a wild encounter. Each location shows the method (grass, surfing, gift, horde, raid and so on) and the level, but not time of day, season, weather, rate, or other conditions. It may include gifts and special encounters, and it is incomplete. Coverage currently goes through Sword/Shield; Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet, and Legends: Z-A do not have these data yet.
 
 Known PokeAPI gaps include [in-game trades](https://github.com/PokeAPI/pokeapi/issues/1451), [Ruby/Sapphire/Emerald swarms](https://github.com/PokeAPI/pokeapi/issues/1471), the [HeartGold/SoulSilver Pokéwalker](https://github.com/PokeAPI/pokeapi/issues/1458), [Omega Ruby/Alpha Sapphire fishing, surfing, and underwater encounters](https://github.com/PokeAPI/pokeapi/issues/1456), and [special encounters in X/Y, Sun/Moon, and Ultra Sun/Ultra Moon](https://github.com/PokeAPI/pokeapi/issues/1454). Check [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Main_Page) or [Serebii's area guides](https://www.serebii.net/pokearth/) for the method. For example, Sword/Shield starters are gifts in Postwick, not wild encounters on Route 1 ([gifts](https://www.serebii.net/swordshield/gift.shtml), [Route 1](https://www.serebii.net/pokearth/galar/route1.shtml)).
 
@@ -130,8 +130,8 @@ npm test
 | `app.js`, `estatisticas.js` | App behavior |
 | `data.js`, `pokemon.js`, `tipos.js`, `evolucoes.js` | Data generated from PokeAPI |
 | `exclusivos.js` | Pokémon unavailable in each version |
-| `locais.json` | Locations by game and version (PokeAPI; method/conditions omitted) |
-| `i18n.js` | Portuguese and English interface text |
+| `locais.json` | Locations by game and version, with method and level (PokeAPI) |
+| `i18n.js` | Language choice (Portuguese and English) |
 
 Installer sources are in [`instalar/fontes`](instalar/fontes). The Windows installer opens the published website. The APK includes a copy of the app and must be rebuilt when the app changes (`instalar/fontes/android/build.sh`).
 

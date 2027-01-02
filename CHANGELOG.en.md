@@ -1,8 +1,8 @@
-## In progress — language, license, and encounter data
+## Jan 2, 2027 — APK 2.7
 
-- Details identify PokeAPI locations as partial and explain that encounter methods are not represented.
-- README documents known game/generation gaps and points to community references.
-- The published Android APK does not include these changes yet; it must be rebuilt and published separately.
+- The app is available in English and Portuguese (**EN/PT** button at the top) and starts in the device language.
+- Locations now show the encounter method and level, with a note that the data may be incomplete.
+- English guide and MIT license for the original code, not covering Pokémon assets or trademarks.
 
 ## Jan 2, 2027 — APK 2.6
 
