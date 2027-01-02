@@ -154,7 +154,7 @@ const itens = NOMES.map((nome, i) => {
   botao.onclick = () => marcar(num);
   botao.oncontextmenu = e => { e.preventDefault(); abrirDetalhe(num); };
   const info = li.querySelector('.info');
-  info.setAttribute('aria-label', `Detalhes de ${nome}`);
+  info.setAttribute('aria-label', tr(`Detalhes de ${nome}`, `Details for ${nome}`));
   info.onclick = () => abrirDetalhe(num);
   const [familia, estagio] = EVOLUCAO[i];
   return { num, li, botao, img: li.querySelector('img'), tipos, familia, estagio, gen: geracaoDe(num), busca: normalizar(nome), rotulo: li.querySelector('small') };
@@ -662,7 +662,7 @@ function importar(substituir) {
       }
       listas.set(slot, new Set([...tinha, ...set]));
     }
-    if (!salvar(tipo)) return avisar('Não foi possível salvar neste navegador.');
+    if (!salvar(tipo)) return avisar(tr('Não foi possível salvar neste navegador.', 'Could not save in this browser.'));
   }
   atualizar();
   avisar(`${substituir ? tr('Listas substituídas', 'Lists replaced') : tr('Listas juntadas', 'Lists merged')}. ${tr('Total:', 'Total:')} ${totalDe(colecoes.normal)} ${tr('capturados.', 'caught.')}`);
