@@ -105,7 +105,7 @@ Game and location data may contain errors. [Open an issue](https://github.com/pa
 
 ## Changelog
 
-See [release notes](CHANGELOG.md).
+See the [English release notes](CHANGELOG.en.md) or [Portuguese release notes](CHANGELOG.md).
 
 ## Development
 
