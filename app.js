@@ -43,7 +43,7 @@ const VERSOES = {
   'Brilliant Diamond / Shining Pearl': ['Brilliant Diamond', 'Shining Pearl'],
   'Scarlet / Violet': ['Scarlet', 'Violet'],
 };
-const rotuloJuntos = jogo => VERSOES[jogo].length > 2 ? 'Todos' : 'Ambos';
+const rotuloJuntos = jogo => VERSOES[jogo].length > 2 ? tr('Todos', 'All') : tr('Ambos', 'Both');
 
 // Listas salvas. "geral" é a National completa; cada jogo tem "ambos" e uma por versão.
 // Normal e shiny são guardadas separadas; "geral" normal continua na chave antiga.
@@ -104,7 +104,7 @@ function alternar(num) {
     const donas = slotsDaTela().filter(s => listas.get(s)?.has(num));
     // Na National completa, desmarcar apaga também dos jogos: confirma antes
     const jogos = [...new Set(donas.filter(s => s !== 'geral').map(s => s.split('|')[0]))];
-    if (!jogoAtual() && jogos.length && !confirm(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`)) return false;
+    if (!jogoAtual() && jogos.length && !confirm(tr(`Desmarcar ${NOMES[num - 1]} também em:\n${jogos.join('\n')}?`, `Uncheck ${NOMES[num - 1]} in these lists too?\n${jogos.join('\n')}`))) return false;
     const antes = donas.map(s => [s, datas[tipo][s]?.[num]]);
     donas.forEach(s => { listas.get(s).delete(num); delete datas[tipo][s]?.[num]; });
     desfazer = () => antes.forEach(([s, quando]) => {
@@ -312,7 +312,7 @@ $('shiny').onclick = () => { config.shiny = !config.shiny; salvarConfig(); };
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = rotulo;
-  b.setAttribute('aria-label', i ? `Geração ${i}` : tr('Todas as gerações', 'All generations'));
+  b.setAttribute('aria-label', i ? tr(`Geração ${i}`, `Generation ${i}`) : tr('Todas as gerações', 'All generations'));
   b.setAttribute('aria-pressed', i === 0);
   b.onclick = () => {
     geracao = i;
@@ -551,10 +551,10 @@ function marcarDex() {
 
 // Cartões coloridos de cada jogo, por geração
 function montarCartoes(destino, escolher) {
-destino.append(botaoDex('', 'National completa', 'Todos os 1025', escolher));
+destino.append(botaoDex('', tr('National completa', 'Full National Dex'), tr('Todos os 1025', 'All 1025'), escolher));
 for (let gen = 1; gen <= 9; gen++) {
   const titulo = document.createElement('h2');
-  titulo.textContent = `Geração ${gen}`;
+  titulo.textContent = tr(`Geração ${gen}`, `Generation ${gen}`);
   destino.append(titulo);
   for (const j of JOGOS) {
     // Jogo sem tema definido vai para a última geração, com cor neutra
