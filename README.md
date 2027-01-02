@@ -4,7 +4,7 @@
 
 [![Testes](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml/badge.svg)](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml)
 
-Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios.
+Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios. No app web, use o botão **EN** no topo para alternar entre português e inglês.
 
 ### [▶ Abrir o app no navegador](https://paulinrik.github.io/Pokedex/) · [Baixar para Android](https://github.com/paulinrik/Pokedex/raw/main/instalar/Pokedex.apk)
 
