@@ -50,9 +50,10 @@ function resumo(dexId, versao) {
 const nomeDex = d => d ? `${d.jogo} · ${d.nome.replace('Regional: ', tr('Regional: ', 'Regional '))}` : tr('National completa', 'Full National Dex');
 const textoConclusao = r => {
   if (!r.fim) return tr('completada antes de o app guardar datas', 'completed before the app began recording dates');
-  if (!r.inicio) return `em ${dataDoDia(diaDe(r.fim))}`;
+  if (!r.inicio) return idioma === 'en' ? 'on ' + dataDoDia(diaDe(r.fim)) : 'em ' + dataDoDia(diaDe(r.fim));
   const dias = diaDe(r.fim) - diaDe(r.inicio);
-  return `${dias ? `em ${plural(dias, 'dia', 'dias')}` : 'no mesmo dia'} (${dataDoDia(diaDe(r.inicio))} a ${dataDoDia(diaDe(r.fim))})`;
+  if (idioma === 'en') return (dias ? 'in ' + plural(dias, 'dia', 'dias') : 'on the same day') + ' (' + dataDoDia(diaDe(r.inicio)) + ' to ' + dataDoDia(diaDe(r.fim)) + ')';
+  return (dias ? 'em ' + plural(dias, 'dia', 'dias') : 'no mesmo dia') + ' (' + dataDoDia(diaDe(r.inicio)) + ' a ' + dataDoDia(diaDe(r.fim)) + ')';
 };
 
 // Quantidade de capturas em cada dia, semana, mês ou ano
@@ -129,7 +130,7 @@ function seletores() {
 function quadroPeriodos(r) {
   const atuais = ['dia', 'semana', 'mes', 'ano'].map(t => serie(r.comData, t).at(-1).n);
   const dados = serie(r.comData, periodo), maior = Math.max(1, ...dados.map(d => d.n));
-  const botoes = criar('div', { className: 'chips segmentos' }, ...[['dia', 'Dia'], ['semana', tr('Semana', 'Week')], ['mes', tr('Mês', 'Month')], ['ano', tr('Ano', 'Year')]].map(([id, texto]) => {
+  const botoes = criar('div', { className: 'chips segmentos' }, ...[['dia', tr('Dia', 'Day')], ['semana', tr('Semana', 'Week')], ['mes', tr('Mês', 'Month')], ['ano', tr('Ano', 'Year')]].map(([id, texto]) => {
     const b = criar('button', { type: 'button', textContent: texto, onclick: () => { periodo = id; mostrarEstatisticas(); } });
     b.setAttribute('aria-pressed', periodo === id);
     return b;
@@ -143,7 +144,7 @@ function quadroPeriodos(r) {
 function quadroJornada(r) {
   const s = sequencias(r.comData), hoje = diaDe(Date.now());
   const itensLista = [];
-  const antiga = 'antes do registro de datas';
+  const antiga = tr('antes do registro de datas', 'before date tracking began');
   if (r.pegos) itensLista.push(linhaDado(tr('Primeira captura', 'First catch'), r.inicio ? dataDoDia(diaDe(r.inicio)) : antiga));
   if (r.comData.length) itensLista.push(linhaDado(tr('Última captura', 'Latest catch'), dataDoDia(diaDe(r.comData.at(-1)))));
   if (r.completa) {
