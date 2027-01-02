@@ -1,5 +1,11 @@
 # Notas de atualização
 
+## Em desenvolvimento — idioma e licença
+
+- Interface do app web em português e inglês, com seleção de idioma salva neste aparelho.
+- Guia do projeto em inglês e licença MIT para o código original, excluindo marcas e materiais Pokémon.
+- O APK Android publicado ainda não inclui estas mudanças; ele precisa ser reconstruído e publicado separadamente.
+
 ## 02/01/2027 — APK 2.6
 
 - Atalho **Trocar jogo** no topo da tela.
