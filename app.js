@@ -294,7 +294,7 @@ async function mostrarLocais(num) {
   );
   if (!jogo) return escrever(tr('Escolha um jogo em Ajustes para ver os locais.', 'Choose a game in Settings to see locations.'));
   escrever(tr('Carregando…', 'Loading…'));
-  try { locais ||= await (await fetch('locais.json?v=20')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=21')).json(); }
   catch { return escrever(tr('Sem conexão para carregar os locais.', 'No connection to load locations.')); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
