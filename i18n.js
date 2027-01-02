@@ -82,3 +82,25 @@ function mudarIdioma() {
 
 document.getElementById('idioma')?.addEventListener('click', mudarIdioma);
 aplicarIdioma();
+
+function traduzirMetodo(texto) {
+  if (idioma !== 'en') return texto;
+  return texto
+    .replaceAll('subir de nível', 'level up')
+    .replaceAll('subindo de nível', 'leveling up')
+    .replaceAll('nível', 'level')
+    .replaceAll('usar ', 'use ')
+    .replaceAll('troca', 'trade')
+    .replaceAll('amizade alta', 'high friendship')
+    .replaceAll('amizade', 'friendship')
+    .replaceAll('durante o dia', 'during the day')
+    .replaceAll('durante a noite', 'during the night')
+    .replaceAll('à noite', 'at night')
+    .replaceAll('de dia', 'during the day')
+    .replaceAll('de noite', 'at night')
+    .replaceAll('com ', 'with ')
+    .replaceAll('na forma de ', 'in its ')
+    .replaceAll('forma de Alola', 'Alolan form')
+    .replaceAll('forma de Galar', 'Galarian form')
+    .replaceAll('forma de Hisui', 'Hisuian form');
+}
