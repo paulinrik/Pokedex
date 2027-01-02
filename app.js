@@ -154,6 +154,10 @@ const itens = NOMES.map((nome, i) => {
   return { num, li, botao, img: li.querySelector('img'), tipos, familia, estagio, gen: geracaoDe(num), busca: normalizar(nome), rotulo: li.querySelector('small') };
 });
 
+// A ficha aberta cobre a página: os avisos precisam ficar dentro dela
+const camada = () => $('detalhe').open ? $('detalhe') : document.body;
+$('detalhe').addEventListener('close', () => document.body.append($('desfazer'), $('festa')));
+
 // Aviso com "Desfazer", para toques sem querer
 let fimDesfazer;
 function oferecerDesfazer(num, pego, desfazer) {
@@ -165,7 +169,9 @@ function oferecerDesfazer(num, pego, desfazer) {
     const p = itens[num - 1];
     p.botao.setAttribute('aria-pressed', capturados.has(num));
     reagir(p.botao, capturados.has(num));
+    if ($('detalhe').open) atualizarBotaoDetalhe();
   };
+  camada().append(caixa);
   caixa.hidden = false;
   clearTimeout(fimDesfazer);
   fimDesfazer = setTimeout(() => { caixa.hidden = true; }, 4000);
@@ -191,6 +197,7 @@ function comemorar(p) {
   const texto = completa(naDex) ? '🏆 Pokédex completa!'
     : completa(naDex.filter(x => x.gen === p.gen)) ? `🎉 Geração ${p.gen} completa!` : '';
   if (!texto) return;
+  camada().append($('festa'));
   $('festa').textContent = texto;
   $('festa').hidden = false;
   clearTimeout(fimAviso);
@@ -202,7 +209,7 @@ function comemorar(p) {
     c.className = 'confete';
     c.style.left = `${Math.random() * 100}vw`;
     c.style.background = CORES_TIPOS[i % CORES_TIPOS.length];
-    document.body.append(c);
+    camada().append(c);
     c.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(105vh) rotate(${720 * Math.random()}deg)` }],
       { duration: 1400 + Math.random() * 1200, easing: 'ease-in' }).onfinish = () => c.remove();
   }
@@ -215,6 +222,8 @@ let aberto = 0;
 async function abrirDetalhe(num) {
   aberto = num;
   const p = itens[num - 1], d = $('detalhe'), nome = NOMES[num - 1];
+  // Marcar tira o cartão da aba, mas a ficha continua seguindo a lista de quando abriu
+  if (!d.open) navegacao = naTela;
   $('d-nome').textContent = `${nome} #${String(num).padStart(4, '0')}`;
   $('d-img').src = `${SPRITES}other/home/${config.shiny ? 'shiny/' : ''}${num}.png`;
   $('d-img').alt = nome;
@@ -242,9 +251,10 @@ async function abrirDetalhe(num) {
 }
 // Anterior/próximo seguem a lista que está na tela
 let naTela = [];
+let navegacao = [];
 function vizinho(passo) {
-  const i = naTela.indexOf(aberto);
-  return i < 0 ? undefined : naTela[i + passo];
+  const i = navegacao.indexOf(aberto);
+  return i < 0 ? undefined : navegacao[i + passo];
 }
 function atualizarSetas() {
   $('d-ant').disabled = !vizinho(-1);
@@ -274,7 +284,7 @@ async function mostrarLocais(num) {
   $('d-jogo').textContent = jogo ? `Onde capturar em ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : 'Onde capturar';
   if (!jogo) return escrever('Escolha um jogo em Ajustes para ver os locais.');
   escrever('Carregando…');
-  try { locais ||= await (await fetch('locais.json?v=17')).json(); }
+  try { locais ||= await (await fetch('locais.json?v=18')).json(); }
   catch { return escrever('Sem conexão para carregar os locais.'); }
   if (aberto !== num || jogoAtual() !== jogo) return;
   const versoes = VERSOES[jogo] || [jogo], v = versoes.indexOf(versaoDe(jogo));
@@ -307,6 +317,7 @@ $('shiny').onclick = () => { config.shiny = !config.shiny; salvarConfig(); };
 
 document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
   aba = b.dataset.aba;
+  escopo = null; // estatísticas voltam a seguir o jogo escolhido
   document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b));
   scrollTo(0, 0);
   atualizar();
@@ -612,7 +623,9 @@ function importar(substituir) {
   let lidos;
   try { lidos = lerCodigo($('codigo').value); }
   catch { return avisar('Código inválido. Copie o código inteiro, começando por PKDX.'); }
-  if (substituir && !confirm(`Trocar suas listas (${totalDe(colecoes.normal)} capturados) pelas do código (${totalDe(lidos.normal)})?`)) return;
+  const conta = c => `${totalDe(c.normal)} capturados e ${totalDe(c.shiny || new Map())} shiny`;
+  if (substituir && !confirm(`Trocar suas listas (${conta(colecoes)}) pelas do código (${lidos.shiny ? conta(lidos) : `${totalDe(lidos.normal)} capturados; o shiny não muda`})?`)) return;
+  $('desfazer').hidden = true; // o desfazer antigo não vale para as listas novas
   for (const tipo of ['normal', 'shiny']) {
     const novas = lidos[tipo];
     if (!novas) continue;

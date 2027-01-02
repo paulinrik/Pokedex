@@ -1,5 +1,14 @@
 # Notas de atualização
 
+## 02/01/2027 — APK 2.5
+
+- Ficha: as setas continuam funcionando depois de marcar na aba Faltando ou Capturados.
+- Ficha: o botão **Desfazer** e o aviso de conclusão aparecem por cima dela.
+- Estatísticas: acompanham o jogo escolhido depois de uma troca.
+- Navegador: atualizar o app não apaga mais as imagens guardadas.
+- Android: o tema claro ou escuro segue o do celular.
+- Backup: **Substituir** avisa também sobre a lista shiny.
+
 ## 02/01/2027 — APK 2.4
 
 - Nas Estatísticas, a Pokédex e a versão são escolhidas nos cartões coloridos de cada jogo, como nos Ajustes.

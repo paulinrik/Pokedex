@@ -1,12 +1,24 @@
-const CACHE = 'pokedex-v17';
-const ARQUIVOS = ['./', 'index.html', 'style.css?v=17', 'app.js?v=17', 'estatisticas.js?v=17', 'pokemon.js?v=17', 'evolucoes.js?v=17', 'data.js?v=17', 'tipos.js?v=17', 'exclusivos.js?v=17', 'locais.json?v=17', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pokedex-v18';
+const ARQUIVOS = ['./', 'index.html', 'style.css?v=18', 'app.js?v=18', 'estatisticas.js?v=18', 'pokemon.js?v=18', 'evolucoes.js?v=18', 'data.js?v=18', 'tipos.js?v=18', 'exclusivos.js?v=18', 'locais.json?v=18', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+
+// Imagens ficam num cache à parte, que não é apagado quando o app é atualizado
+const IMAGENS = 'imagens-pokedex';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(nomes => Promise.all(nomes.filter(n => n.startsWith('pokedex-') && n !== CACHE).map(n => caches.delete(n))))
-  .then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const imagens = await caches.open(IMAGENS);
+  for (const nome of await caches.keys()) {
+    if (!nome.startsWith('pokedex-') || nome === CACHE) continue;
+    const antigo = await caches.open(nome);
+    for (const pedido of await antigo.keys())
+      if (pedido.url.startsWith('https://raw.githubusercontent.com/PokeAPI/'))
+        await imagens.put(pedido, await antigo.match(pedido));
+    await caches.delete(nome);
+  }
+  await self.clients.claim();
+})()));
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
@@ -14,7 +26,7 @@ self.addEventListener('fetch', e => {
   const guardar = r => {
     if (r.ok || r.type === 'opaque') {
       const copia = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia));
+      caches.open(imagemExterna ? IMAGENS : CACHE).then(c => c.put(e.request, copia));
     }
     return r;
   };
