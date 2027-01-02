@@ -351,7 +351,7 @@ function aplicarDex() {
   const dex = DEXES.get(config.dex);
   numeros = new Map(dex ? dex.lista : itens.map(p => [p.num, p.num]));
   ordenados = [...numeros.keys()].map(n => itens[n - 1]);
-  $('dex-topo').textContent = dex ? `${dex.jogo} · ${dex.nome}` : tr('National completa', 'Full National Dex');
+  $('dex-topo').textContent = dex ? `${dex.jogo} · ${dex.nome.replace('Regional: ', tr('Regional: ', 'Regional '))}` : tr('National completa', 'Full National Dex');
   $('versoes').replaceChildren(...botoesVersao(dex?.jogo));
 }
 
