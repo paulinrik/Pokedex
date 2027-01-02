@@ -1,0 +1,38 @@
+name: Release
+# Publica uma release quando a versão do APK muda (ou manualmente, em Actions)
+on:
+  push:
+    branches: [main]
+    paths:
+      - instalar/Pokedex.apk
+      - instalar/fontes/android/AndroidManifest.xml
+      - .github/workflows/release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Conferir dados e versões
+        run: node testes/dados.js
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' instalar/fontes/android/AndroidManifest.xml)
+          if gh release view "v$versao" >/dev/null 2>&1; then
+            echo "A release v$versao já existe."
+            exit 0
+          fi
+          # Notas: o trecho desta versão em cada changelog
+          trecho() { awk -v fim="APK $versao" '/^## /{dentro = (substr($0, length($0) - length(fim) + 1) == fim); next} dentro' "$1"; }
+          { trecho CHANGELOG.md; echo; echo "---"; echo; echo "**English**"; trecho CHANGELOG.en.md; } > notas.md
+          gh release create "v$versao" instalar/Pokedex.apk instalar/Pokedex-Instalar.exe \
+            --target "$GITHUB_SHA" --title "Pokédex $versao" --notes-file notas.md

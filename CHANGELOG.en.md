@@ -3,6 +3,7 @@
 - The app is available in English and Portuguese (**EN/PT** button at the top) and starts in the device language.
 - Locations now show the encounter method and level, with a note that the data may be incomplete.
 - English guide and MIT license for the original code, not covering Pokémon assets or trademarks.
+- Each new version is now published automatically under **Releases**.
 
 ## Jan 2, 2027 — APK 2.6
 

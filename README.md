@@ -19,6 +19,8 @@ Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grá
 
 ## Baixar e instalar
 
+Todas as versões ficam em [Releases](https://github.com/paulinrik/Pokedex/releases).
+
 ### Android (7.0 ou mais novo)
 
 Versão atual do APK: **2.7** (português e inglês, e locais com método e nível de encontro).

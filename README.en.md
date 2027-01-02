@@ -1,6 +1,6 @@
 # Pokédex Checklist
 
-[Português](README.md) · **English**
+[Português](README.md) · **English** · [Releases](https://github.com/paulinrik/Pokedex/releases)
 
 A checklist for completing the Pokédex in your games, one version at a time. Free, no account, no ads.
 
