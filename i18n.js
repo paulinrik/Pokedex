@@ -1,5 +1,6 @@
 // Interface translations. The Pokémon names already use their English names in pokemon.js.
-let idioma = localStorage.getItem('pokedex-idioma') === 'en' ? 'en' : 'pt';
+let idioma = 'pt';
+try { idioma = localStorage.getItem('pokedex-idioma') === 'en' ? 'en' : 'pt'; } catch {}
 
 const TIPOS_EN = ['Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel', 'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy'];
 
@@ -25,8 +26,8 @@ const PT_EN = {
   'Avisar um erro ou dar uma ideia ↗': 'Report a bug or suggest an idea ↗',
   'Código e instruções ↗': 'Source code and instructions ↗',
   'Projeto de fã, sem ligação com a Nintendo, a Game Freak ou a The Pokémon Company.': 'Fan project, not affiliated with Nintendo, Game Freak, or The Pokémon Company.',
-  'Todos': 'All', 'Faltando': 'Missing', 'Capturados': 'Caught',
-  'Configurações': 'Settings', 'Ajustes ou estatísticas': 'Settings or statistics',
+  'Todos': 'All', 'Faltando': 'Missing', 'Capturados': 'Caught', 'Dia': 'Day', 'dia': 'day',
+  'Configurações': 'Settings', 'Ajustes ou estatísticas': 'Settings or statistics', 'Regional': 'Regional',
   'Pokédex: ': 'Pokédex: ', 'Trocar': 'Change',
   'Todas': 'All', 'Onde capturar': 'Where to catch',
   'Evolução': 'Evolution', 'Ver na Bulbapedia ↗': 'View on Bulbapedia ↗',
