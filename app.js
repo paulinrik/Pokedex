@@ -287,7 +287,11 @@ function atualizarBotaoDetalhe() {
 async function mostrarLocais(num) {
   const jogo = jogoAtual(), caixa = $('d-locais');
   const escrever = (...linhas) => caixa.replaceChildren(...linhas.map(t => Object.assign(document.createElement('li'), { textContent: t })));
-  $('d-jogo').textContent = jogo ? `${tr('Onde capturar em', 'Where to catch in')} ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : tr('Onde capturar', 'Where to catch');
+  $('d-jogo').textContent = jogo ? `${tr('Locais registrados em', 'Recorded locations in')} ${versaoDe(jogo) === 'ambos' ? jogo : versaoDe(jogo)}` : tr('Locais registrados', 'Recorded locations');
+  $('d-aviso-locais').textContent = tr(
+    'A lista pode estar incompleta e não mostra todos os métodos ou condições. Um local pode corresponder a presente, troca ou encontro especial; não significa necessariamente encontro selvagem.',
+    'This list may be incomplete and does not show every method or condition. A location may refer to a gift, trade, or special encounter; it does not necessarily mean a wild encounter.'
+  );
   if (!jogo) return escrever(tr('Escolha um jogo em Ajustes para ver os locais.', 'Choose a game in Settings to see locations.'));
   escrever(tr('Carregando…', 'Loading…'));
   try { locais ||= await (await fetch('locais.json?v=20')).json(); }
