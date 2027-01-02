@@ -1,5 +1,7 @@
 # Pokédex Checklist
 
+[English version](README.en.md)
+
 [![Testes](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml/badge.svg)](https://github.com/paulinrik/Pokedex/actions/workflows/testes.yml)
 
 Um checklist para completar a Pokédex dos seus jogos, versão por versão. Grátis, sem cadastro e sem anúncios.
@@ -128,6 +130,10 @@ npm test
 | `SEM_CAPTURA`, no `app.js` | Pokémon sem forma atual de obter (Bulbapedia, dez/2026); revisar quando houver evento novo |
 
 Os códigos dos instaladores estão em [`instalar/fontes`](instalar/fontes). O instalador do Windows abre o site publicado. O APK leva uma cópia do app, então precisa ser gerado de novo a cada mudança (`instalar/fontes/android/build.sh`).
+
+## Licença e escopo
+
+O código original deste projeto está sob a [licença MIT](LICENSE). A licença não cobre nomes, personagens, artes, sprites ou marcas de Pokémon, que continuam pertencendo aos respectivos titulares. Materiais de terceiros mantêm seus próprios termos.
 
 ## Créditos
 
